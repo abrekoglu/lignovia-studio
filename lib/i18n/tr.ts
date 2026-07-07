@@ -257,4 +257,37 @@ export const tr = {
     count === 1 ? "+1 kalem daha" : `+${count} kalem daha`,
   shoppingListLoadError: "Alışveriş listesi yüklenemedi",
   todayShoppingList: "Alışveriş listesi",
+  dailyPlanButton: "Günü planla",
+  dailyPlanTitle: "Günlük özet",
+  dailyPlanHint:
+    "Açık işler, dış tedarik ve malzeme bağlamından bugünün öncelik listesi.",
+  dailyPlanLoading: "Özet hazırlanıyor…",
+  dailyPlanRetry: "Tekrar dene",
+  dailyPlanEmpty: "Bugün için öncelikli madde yok.",
+  dailyPlanEmptyIntro: "Bugün için acil takip veya hatırlatma görünmüyor.",
+  dailyPlanGenerateError: "Günlük özet oluşturulamadı.",
+  dailyPlanHeuristicNote:
+    "AI anahtarı yok veya yanıt alınamadı — kural tabanlı özet kullanıldı.",
+  dailyPlanHeuristicIntro: (count: number) =>
+    count === 1
+      ? "Bugün için 1 öncelikli madde:"
+      : `Bugün için ${count} öncelikli madde:`,
+  dailyPlanHeuristicShopping: "Malzeme alışverişi",
+  dailyPlanHeuristicWorkshop: "Atölyede öncelikli iş.",
+  dailyPlanActionMarkReceived: "Dış tedarik alındı işaretlenecek",
+  dailyPlanActionPostponeFollowUp: "Takip 3 gün ertelenecek",
+  dailyPlanActionMarkReminderDone: "Hatırlatma tamamlandı işaretlenecek",
+  dailyPlanActionPostponeReminder: "Hatırlatma 3 gün ertelenecek",
+  dailyPlanActionInfo: "Bilgi — uygulama gerektirmez",
+  dailyPlanSelectAll: "Tümünü seç",
+  dailyPlanDeselectAll: "Seçimi kaldır",
+  dailyPlanApply: "Seçilenleri uygula",
+  dailyPlanApplying: "Uygulanıyor…",
+  dailyPlanNoSelection: "En az bir madde seçin.",
+  dailyPlanApplySuccess: (count: number) =>
+    count === 1 ? "1 işlem uygulandı." : `${count} işlem uygulandı.`,
+  dailyPlanApplyPartial: (applied: number, failed: number) =>
+    `${applied} uygulandı, ${failed} başarısız.`,
+  dailyPlanApplyError: "Seçilen işlemler uygulanamadı.",
+  dailyPlanApplyInvalid: "Geçersiz işlem.",
 } as const;

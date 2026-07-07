@@ -265,6 +265,7 @@ export function ProjectItemsPanel({
       </Card>
 
       <ProjectItemFormSheet
+        key={formOpen ? (editingItem?.id ?? "new") : "idle"}
         projectId={projectId}
         item={editingItem}
         open={formOpen}

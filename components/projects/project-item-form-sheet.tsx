@@ -45,10 +45,18 @@ export function ProjectItemFormSheet({
   const [internalOpen, setInternalOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [name, setName] = useState(item?.name ?? "");
+  const [description, setDescription] = useState(item?.description ?? "");
   const [status, setStatus] = useState<ProjectStatus>(item?.status ?? "new");
 
   const isControlled = open !== undefined;
   const sheetOpen = isControlled ? open : internalOpen;
+
+  function resetFormFields(nextItem?: ProjectItem) {
+    setName(nextItem?.name ?? "");
+    setDescription(nextItem?.description ?? "");
+    setStatus(nextItem?.status ?? "new");
+  }
 
   function setSheetOpen(nextOpen: boolean) {
     if (!isControlled) {
@@ -57,10 +65,8 @@ export function ProjectItemFormSheet({
     onOpenChange?.(nextOpen);
     if (!nextOpen) {
       setError(null);
-    } else if (item) {
-      setStatus(item.status);
     } else {
-      setStatus("new");
+      resetFormFields(item);
     }
   }
 
@@ -69,12 +75,10 @@ export function ProjectItemFormSheet({
     setPending(true);
     setError(null);
 
-    const formData = new FormData(event.currentTarget);
-
     const result = await saveProjectItemAction(projectId, item?.id ?? null, {
-      name: String(formData.get("name") ?? ""),
+      name,
       status,
-      description: String(formData.get("description") ?? "") || null,
+      description: description.trim() || null,
     });
 
     setPending(false);
@@ -109,7 +113,8 @@ export function ProjectItemFormSheet({
               id="project-item-name"
               name="name"
               required
-              defaultValue={item?.name ?? ""}
+              value={name}
+              onChange={(event) => setName(event.target.value)}
               disabled={pending}
             />
           </div>
@@ -142,7 +147,8 @@ export function ProjectItemFormSheet({
               id="project-item-description"
               name="description"
               rows={4}
-              defaultValue={item?.description ?? ""}
+              value={description}
+              onChange={(event) => setDescription(event.target.value)}
               disabled={pending}
             />
           </div>
