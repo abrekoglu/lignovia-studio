@@ -109,6 +109,33 @@ export type MaterialItem = {
   updated_at: string;
 };
 
+export const REMINDER_TYPES = [
+  "deadline",
+  "material",
+  "follow_up",
+  "other",
+] as const;
+
+export type ReminderType = (typeof REMINDER_TYPES)[number];
+
+export type Reminder = {
+  id: string;
+  project_id: string | null;
+  project_item_id: string | null;
+  title: string;
+  description: string | null;
+  reminder_type: ReminderType;
+  due_date: string | null;
+  is_done: boolean;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+};
+
+export type ReminderWithProject = Reminder & {
+  project: Pick<Project, "id" | "title"> | null;
+};
+
 export type FieldNote = {
   id: string;
   project_id: string | null;

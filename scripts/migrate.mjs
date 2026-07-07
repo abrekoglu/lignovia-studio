@@ -23,6 +23,10 @@ const pendingMigrations = [
     file: "20260707140000_material_items.sql",
     table: "material_items",
   },
+  {
+    file: "20260707150000_reminders.sql",
+    table: "reminders",
+  },
 ];
 
 const client = new pg.Client({ connectionString: databaseUrl });

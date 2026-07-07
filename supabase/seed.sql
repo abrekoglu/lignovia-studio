@@ -245,6 +245,63 @@ VALUES
     1
   );
 
+INSERT INTO reminders (
+  id,
+  project_id,
+  project_item_id,
+  title,
+  description,
+  reminder_type,
+  due_date,
+  is_done,
+  sort_order
+)
+VALUES
+  (
+    'a0000061-0000-4000-8000-000000000061',
+    'a0000002-0000-4000-8000-000000000002',
+    NULL,
+    'Kozmetik Dükkanı teslim tarihi',
+    'Atakan Geçgel — en kısa zamanda teslim',
+    'deadline',
+    '2026-07-10',
+    false,
+    1
+  ),
+  (
+    'a0000062-0000-4000-8000-000000000062',
+    'a0000002-0000-4000-8000-000000000002',
+    'a0000011-0000-4000-8000-000000000011',
+    'Profil boya işlemi — boyacıdan dönüş',
+    'Demir profil raflar boya aşamasında; teslim öncesi takip et',
+    'follow_up',
+    '2026-07-08',
+    false,
+    2
+  ),
+  (
+    'a0000063-0000-4000-8000-000000000063',
+    'a0000002-0000-4000-8000-000000000002',
+    'a0000012-0000-4000-8000-000000000012',
+    'Minifix bağlantı seti stok kontrolü',
+    '24 adet gerekli — depoda yeterli mi kontrol et',
+    'material',
+    NULL,
+    false,
+    3
+  ),
+  (
+    'a0000064-0000-4000-8000-000000000064',
+    'a0000002-0000-4000-8000-000000000002',
+    'a0000012-0000-4000-8000-000000000012',
+    'Minifix delikleri açılacak',
+    'Raf mobilyaları gövde — sıradaki üretim adımı',
+    'follow_up',
+    '2026-07-09',
+    false,
+    4
+  );
+
 INSERT INTO activities (
   project_id,
   project_item_id,

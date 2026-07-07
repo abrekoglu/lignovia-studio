@@ -1,61 +1,58 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { FieldNoteList } from "@/components/projects/field-note-list";
-import { MaterialItemList } from "@/components/projects/material-item-list";
-import { ProjectItemList } from "@/components/projects/project-item-list";
+import { AppShell } from "@/components/layout/app-shell";
+import { ErrorBanner } from "@/components/layout/error-banner";
+import { ProjectDetailTabs } from "@/components/projects/project-detail-tabs";
 import { StatusBadge } from "@/components/projects/status-badge";
 import { buttonVariants } from "@/components/ui/button";
 import { listExternalStepsByProject } from "@/lib/db/external-steps";
 import { listFieldNotesByProject } from "@/lib/db/field-notes";
 import { listMaterialItemsByProject } from "@/lib/db/material-items";
 import { listProductionStepsByProject } from "@/lib/db/production-steps";
+import { listRemindersByProject } from "@/lib/db/reminders";
 import { getProject } from "@/lib/db/projects";
 import { formatProjectDeadline } from "@/lib/format/deadline";
 import { tr } from "@/lib/i18n/tr";
+import type { MaterialItem } from "@/lib/types/database";
 import { cn } from "@/lib/utils";
 
 type ProjectDetailPageProps = {
   params: Promise<{ id: string }>;
 };
 
-import type { MaterialItem } from "@/lib/types/database";
-
 export default async function ProjectDetailPage({ params }: ProjectDetailPageProps) {
   const { id } = await params;
-  const [projectResult, stepsResult, externalStepsResult, fieldNotesResult, materialItemsResult] =
+  const [projectResult, stepsResult, externalStepsResult, fieldNotesResult, materialItemsResult, remindersResult] =
     await Promise.all([
       getProject(id),
       listProductionStepsByProject(id),
       listExternalStepsByProject(id),
       listFieldNotesByProject(id),
       listMaterialItemsByProject(id),
+      listRemindersByProject(id),
     ]);
   const { data: project, error } = projectResult;
   const { data: productionSteps, error: stepsError } = stepsResult;
   const { data: externalSteps, error: externalStepsError } = externalStepsResult;
   const { data: fieldNotes, error: fieldNotesError } = fieldNotesResult;
   const { data: materialItems, error: materialItemsError } = materialItemsResult;
+  const { data: reminders, error: remindersError } = remindersResult;
 
   if (error) {
     return (
-      <div className="flex min-h-full flex-col bg-background">
-        <header className="border-b px-6 py-4">
-          <div className="mx-auto max-w-3xl">
-            <Link
-              href="/projects"
-              className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "mb-2")}
-            >
-              ← {tr.backToProjects}
-            </Link>
-          </div>
-        </header>
-        <main className="mx-auto w-full max-w-3xl flex-1 p-6">
-          <p className="rounded-md border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
-            {tr.projectLoadError}: {error}
-          </p>
-        </main>
-      </div>
+      <AppShell
+        headerContent={
+          <Link
+            href="/projects"
+            className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "-ml-2.5")}
+          >
+            ← {tr.backToProjects}
+          </Link>
+        }
+      >
+        <ErrorBanner message={`${tr.projectLoadError}: ${error}`} />
+      </AppShell>
     );
   }
 
@@ -68,10 +65,18 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
   const { projectLevel: projectMaterials, byItemId: materialItemsByItemId } =
     groupMaterialItems(materialItems ?? []);
 
+  const loadErrors = [
+    stepsError && `${tr.productionStepsLoadError}: ${stepsError}`,
+    externalStepsError && `${tr.externalStepsLoadError}: ${externalStepsError}`,
+    fieldNotesError && `${tr.fieldNotesLoadError}: ${fieldNotesError}`,
+    materialItemsError && `${tr.materialItemsLoadError}: ${materialItemsError}`,
+    remindersError && `${tr.remindersLoadError}: ${remindersError}`,
+  ].filter(Boolean) as string[];
+
   return (
-    <div className="flex min-h-full flex-col bg-background">
-      <header className="border-b px-6 py-4">
-        <div className="mx-auto max-w-3xl space-y-3">
+    <AppShell
+      headerContent={
+        <div className="space-y-3">
           <Link
             href="/projects"
             className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "-ml-2.5")}
@@ -89,64 +94,25 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
             </p>
           </div>
         </div>
-      </header>
+      }
+      mainClassName="space-y-4"
+    >
+      {loadErrors.map((message) => (
+        <ErrorBanner key={message} message={message} />
+      ))}
 
-      <main className="mx-auto w-full max-w-3xl flex-1 space-y-4 p-6">
-        {project.description ? (
-          <p className="text-sm text-muted-foreground">{project.description}</p>
-        ) : null}
-
-        {stepsError ? (
-          <p className="rounded-md border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
-            {tr.productionStepsLoadError}: {stepsError}
-          </p>
-        ) : null}
-
-        {externalStepsError ? (
-          <p className="rounded-md border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
-            {tr.externalStepsLoadError}: {externalStepsError}
-          </p>
-        ) : null}
-
-        {fieldNotesError ? (
-          <p className="rounded-md border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
-            {tr.fieldNotesLoadError}: {fieldNotesError}
-          </p>
-        ) : null}
-
-        {materialItemsError ? (
-          <p className="rounded-md border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
-            {tr.materialItemsLoadError}: {materialItemsError}
-          </p>
-        ) : null}
-
-        <section className="space-y-3">
-          <h2 className="text-sm font-medium">{tr.fieldNotes}</h2>
-          <FieldNoteList notes={fieldNotes ?? []} />
-        </section>
-
-        <section className="space-y-3">
-          <h2 className="text-sm font-medium">{tr.materialItems}</h2>
-          {projectMaterials.length > 0 ? (
-            <MaterialItemList items={projectMaterials} />
-          ) : (materialItems ?? []).length === 0 ? (
-            <p className="rounded-lg border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">
-              {tr.materialItemsEmpty}
-            </p>
-          ) : null}
-        </section>
-
-        <section className="space-y-3">
-          <h2 className="text-sm font-medium">{tr.projectItems}</h2>
-          <ProjectItemList
-            items={project.project_items}
-            stepsByItemId={stepsByItemId}
-            externalStepsByItemId={externalStepsByItemId}
-            materialItemsByItemId={materialItemsByItemId}
-          />
-        </section>
-      </main>
-    </div>
+      <ProjectDetailTabs
+        description={project.description}
+        reminders={reminders ?? []}
+        projectMaterials={projectMaterials}
+        materialItemsTotal={(materialItems ?? []).length}
+        projectItems={project.project_items}
+        stepsByItemId={mapToRecord(stepsByItemId)}
+        externalStepsByItemId={mapToRecord(externalStepsByItemId)}
+        materialItemsByItemId={mapToRecord(materialItemsByItemId)}
+        fieldNotes={fieldNotes ?? []}
+      />
+    </AppShell>
   );
 }
 
@@ -184,4 +150,8 @@ function groupMaterialItems(items: MaterialItem[]) {
   }
 
   return { projectLevel, byItemId };
+}
+
+function mapToRecord<T>(map: Map<string, T[]>): Record<string, T[]> {
+  return Object.fromEntries(map);
 }

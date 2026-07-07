@@ -1,3 +1,9 @@
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { tr } from "@/lib/i18n/tr";
 import type {
   ExternalStep,
@@ -13,9 +19,9 @@ import { StatusBadge } from "./status-badge";
 
 type ProjectItemListProps = {
   items: ProjectItem[];
-  stepsByItemId?: Map<string, ProductionStep[]>;
-  externalStepsByItemId?: Map<string, ExternalStep[]>;
-  materialItemsByItemId?: Map<string, MaterialItem[]>;
+  stepsByItemId?: Record<string, ProductionStep[]>;
+  externalStepsByItemId?: Record<string, ExternalStep[]>;
+  materialItemsByItemId?: Record<string, MaterialItem[]>;
 };
 
 export function ProjectItemList({
@@ -32,40 +38,56 @@ export function ProjectItemList({
     );
   }
 
+  const defaultOpen = items.length === 1 ? [items[0].id] : [];
+
   return (
-    <ul className="divide-y rounded-lg border">
+    <Accordion
+      multiple
+      defaultValue={defaultOpen}
+      className="divide-y rounded-lg border"
+    >
       {items.map((item) => {
-        const steps = stepsByItemId?.get(item.id) ?? [];
-        const externalSteps = externalStepsByItemId?.get(item.id) ?? [];
-        const materialItems = materialItemsByItemId?.get(item.id) ?? [];
+        const steps = stepsByItemId?.[item.id] ?? [];
+        const externalSteps = externalStepsByItemId?.[item.id] ?? [];
+        const materialItems = materialItemsByItemId?.[item.id] ?? [];
         const hasSubLists =
           steps.length > 0 || externalSteps.length > 0 || materialItems.length > 0;
 
         return (
-          <li key={item.id} className="px-4 py-3">
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-              <div className="min-w-0 space-y-1">
-                <p className="font-medium">{item.name}</p>
-                {item.description ? (
-                  <p className="text-sm text-muted-foreground">{item.description}</p>
-                ) : null}
-              </div>
-              <StatusBadge status={item.status} className="shrink-0 self-start" />
-            </div>
-            {hasSubLists ? (
-              <div className="mt-3 space-y-3 border-t pt-3">
-                {steps.length > 0 ? <ProductionStepList steps={steps} /> : null}
-                {externalSteps.length > 0 ? (
-                  <ExternalStepList steps={externalSteps} />
-                ) : null}
-                {materialItems.length > 0 ? (
-                  <MaterialItemList items={materialItems} compact />
-                ) : null}
-              </div>
-            ) : null}
-          </li>
+          <AccordionItem key={item.id} value={item.id} className="px-4">
+            <AccordionTrigger className="hover:no-underline">
+              <span className="flex flex-1 items-start justify-between gap-3 pr-2">
+                <span className="min-w-0 space-y-1 text-left">
+                  <span className="block font-medium">{item.name}</span>
+                  {item.description ? (
+                    <span className="block text-xs font-normal text-muted-foreground">
+                      {item.description}
+                    </span>
+                  ) : null}
+                </span>
+                <StatusBadge status={item.status} className="shrink-0" />
+              </span>
+            </AccordionTrigger>
+            <AccordionContent>
+              {hasSubLists ? (
+                <div className="space-y-3 border-t pt-3">
+                  {steps.length > 0 ? <ProductionStepList steps={steps} /> : null}
+                  {externalSteps.length > 0 ? (
+                    <ExternalStepList steps={externalSteps} />
+                  ) : null}
+                  {materialItems.length > 0 ? (
+                    <MaterialItemList items={materialItems} compact />
+                  ) : null}
+                </div>
+              ) : (
+                <p className="border-t pt-3 text-sm text-muted-foreground">
+                  {tr.projectItemNoDetails}
+                </p>
+              )}
+            </AccordionContent>
+          </AccordionItem>
         );
       })}
-    </ul>
+    </Accordion>
   );
 }

@@ -171,12 +171,6 @@ async function ensureMaterialItems() {
   }
 }
 
-async function ensureFieldNotes() {
-  for (const note of fieldNotes) {
-    await upsert("field_notes", note);
-  }
-}
-
 async function ensureProjectDeadline() {
   const { error } = await supabase
     .from("projects")
@@ -187,6 +181,65 @@ async function ensureProjectDeadline() {
   if (error) throw new Error(`projects deadline: ${error.message}`);
 }
 
+async function ensureReminders() {
+  const reminders = [
+    {
+      id: "a0000061-0000-4000-8000-000000000061",
+      project_id: PROJECT_ID,
+      project_item_id: null,
+      title: "Kozmetik Dükkanı teslim tarihi",
+      description: "Atakan Geçgel — en kısa zamanda teslim",
+      reminder_type: "deadline",
+      due_date: "2026-07-10",
+      is_done: false,
+      sort_order: 1,
+    },
+    {
+      id: "a0000062-0000-4000-8000-000000000062",
+      project_id: PROJECT_ID,
+      project_item_id: "a0000011-0000-4000-8000-000000000011",
+      title: "Profil boya işlemi — boyacıdan dönüş",
+      description: "Demir profil raflar boya aşamasında; teslim öncesi takip et",
+      reminder_type: "follow_up",
+      due_date: "2026-07-08",
+      is_done: false,
+      sort_order: 2,
+    },
+    {
+      id: "a0000063-0000-4000-8000-000000000063",
+      project_id: PROJECT_ID,
+      project_item_id: "a0000012-0000-4000-8000-000000000012",
+      title: "Minifix bağlantı seti stok kontrolü",
+      description: "24 adet gerekli — depoda yeterli mi kontrol et",
+      reminder_type: "material",
+      due_date: null,
+      is_done: false,
+      sort_order: 3,
+    },
+    {
+      id: "a0000064-0000-4000-8000-000000000064",
+      project_id: PROJECT_ID,
+      project_item_id: "a0000012-0000-4000-8000-000000000012",
+      title: "Minifix delikleri açılacak",
+      description: "Raf mobilyaları gövde — sıradaki üretim adımı",
+      reminder_type: "follow_up",
+      due_date: "2026-07-09",
+      is_done: false,
+      sort_order: 4,
+    },
+  ];
+
+  for (const reminder of reminders) {
+    await upsert("reminders", reminder);
+  }
+}
+
+async function ensureFieldNotes() {
+  for (const note of fieldNotes) {
+    await upsert("field_notes", note);
+  }
+}
+
 async function seed() {
   const { data: existing } = await supabase
     .from("projects")
@@ -195,11 +248,12 @@ async function seed() {
     .maybeSingle();
 
   if (existing) {
-    console.log("Temel seed mevcut, saha notları, malzemeler ve teslim tarihi kontrol ediliyor...");
+    console.log("Temel seed mevcut, saha notları, malzemeler, hatırlatmalar ve teslim tarihi kontrol ediliyor...");
     await ensureFieldNotes();
     await ensureMaterialItems();
+    await ensureReminders();
     await ensureProjectDeadline();
-    console.log("Saha notları, malzemeler ve teslim tarihi hazır.");
+    console.log("Saha notları, malzemeler, hatırlatmalar ve teslim tarihi hazır.");
     return;
   }
 
@@ -318,6 +372,7 @@ async function seed() {
 
   await ensureFieldNotes();
   await ensureMaterialItems();
+  await ensureReminders();
 
   console.log("Kozmetik dükkanı seed tamam.");
 }
