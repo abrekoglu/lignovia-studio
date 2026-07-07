@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { ReminderTypeBadge } from "@/components/reminders/reminder-type-badge";
+import { Button } from "@/components/ui/button";
 import { isReminderOverdue, reminderDueLabel } from "@/lib/format/reminder";
 import { tr } from "@/lib/i18n/tr";
 import { typography } from "@/lib/ui/typography";
@@ -10,6 +11,8 @@ import { cn } from "@/lib/utils";
 type ReminderListProps = {
   reminders: Reminder[] | ReminderWithProject[];
   showProject?: boolean;
+  onEdit?: (reminder: Reminder) => void;
+  onDelete?: (reminder: Reminder) => void;
 };
 
 function hasProject(
@@ -18,8 +21,15 @@ function hasProject(
   return "project" in reminder;
 }
 
-export function ReminderList({ reminders, showProject = false }: ReminderListProps) {
-  if (reminders.length === 0) {
+export function ReminderList({
+  reminders,
+  showProject = false,
+  onEdit,
+  onDelete,
+}: ReminderListProps) {
+  const hasActions = Boolean(onEdit || onDelete);
+
+  if (reminders.length === 0 && !hasActions) {
     return (
       <p
         className={cn(
@@ -30,6 +40,10 @@ export function ReminderList({ reminders, showProject = false }: ReminderListPro
         {tr.remindersEmpty}
       </p>
     );
+  }
+
+  if (reminders.length === 0) {
+    return null;
   }
 
   return (
@@ -45,10 +59,36 @@ export function ReminderList({ reminders, showProject = false }: ReminderListPro
               reminder.is_done && "opacity-60"
             )}
           >
-            <div className="flex flex-wrap items-center gap-2">
-              <ReminderTypeBadge type={reminder.reminder_type} />
-              {reminder.is_done ? (
-                <span className={typography.caption}>{tr.reminderDone}</span>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <ReminderTypeBadge type={reminder.reminder_type} />
+                {reminder.is_done ? (
+                  <span className={typography.caption}>{tr.reminderDone}</span>
+                ) : null}
+              </div>
+              {onEdit || onDelete ? (
+                <span className="flex gap-1">
+                  {onEdit ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => onEdit(reminder)}
+                    >
+                      {tr.projectItemEdit}
+                    </Button>
+                  ) : null}
+                  {onDelete ? (
+                    <Button
+                      type="button"
+                      variant="destructive"
+                      size="sm"
+                      onClick={() => onDelete(reminder)}
+                    >
+                      {tr.projectDeleteAction}
+                    </Button>
+                  ) : null}
+                </span>
               ) : null}
             </div>
 

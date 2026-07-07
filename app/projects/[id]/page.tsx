@@ -76,6 +76,9 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
   const externalStepsByItemId = groupStepsByItemId(externalSteps ?? []);
   const { projectLevel: projectMaterials, byItemId: materialItemsByItemId } =
     groupMaterialItems(materialItems ?? []);
+  const projectReminders = (reminders ?? []).filter(
+    (reminder) => !reminder.project_item_id
+  );
 
   const loadErrors = [
     stepsError && `${tr.productionStepsLoadError}: ${stepsError}`,
@@ -120,7 +123,8 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
       <ProjectDetailTabs
         projectId={project.id}
         description={project.description}
-        reminders={reminders ?? []}
+        reminders={projectReminders}
+        remindersTotal={(reminders ?? []).length}
         projectMaterials={projectMaterials}
         materialItemsTotal={(materialItems ?? []).length}
         projectItems={project.project_items}

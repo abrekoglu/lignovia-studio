@@ -1,5 +1,17 @@
 import { createClient } from "@/lib/supabase/server";
-import type { Reminder, ReminderWithProject } from "@/lib/types/database";
+import type {
+  Reminder,
+  ReminderType,
+  ReminderWithProject,
+} from "@/lib/types/database";
+
+export type ReminderWriteInput = {
+  title: string;
+  description: string | null;
+  reminder_type: ReminderType;
+  due_date: string | null;
+  is_done: boolean;
+};
 
 function sortReminders<T extends Reminder>(reminders: T[]): T[] {
   return [...reminders].sort((a, b) => {
@@ -64,4 +76,114 @@ export async function listRemindersByProject(projectId: string): Promise<{
   }
 
   return { data: sortReminders(data as Reminder[]), error: null };
+}
+
+async function nextSortOrder(
+  projectId: string,
+  projectItemId: string | null
+): Promise<{ sort_order: number; error: string | null }> {
+  const supabase = await createClient();
+
+  let query = supabase
+    .from("reminders")
+    .select("sort_order")
+    .eq("project_id", projectId)
+    .order("sort_order", { ascending: false })
+    .limit(1);
+
+  if (projectItemId) {
+    query = query.eq("project_item_id", projectItemId);
+  } else {
+    query = query.is("project_item_id", null);
+  }
+
+  const { data: lastItem, error } = await query.maybeSingle();
+
+  if (error) {
+    return { sort_order: 0, error: error.message };
+  }
+
+  return { sort_order: (lastItem?.sort_order ?? -1) + 1, error: null };
+}
+
+export async function createReminder(
+  projectId: string,
+  projectItemId: string | null,
+  input: ReminderWriteInput
+): Promise<{
+  data: Reminder | null;
+  error: string | null;
+}> {
+  const supabase = await createClient();
+
+  const { sort_order, error: sortError } = await nextSortOrder(
+    projectId,
+    projectItemId
+  );
+
+  if (sortError) {
+    return { data: null, error: sortError };
+  }
+
+  const { data, error } = await supabase
+    .from("reminders")
+    .insert({
+      project_id: projectId,
+      project_item_id: projectItemId,
+      title: input.title,
+      description: input.description,
+      reminder_type: input.reminder_type,
+      due_date: input.due_date,
+      is_done: input.is_done,
+      sort_order,
+    })
+    .select("*")
+    .single();
+
+  if (error) {
+    return { data: null, error: error.message };
+  }
+
+  return { data: data as Reminder, error: null };
+}
+
+export async function updateReminder(
+  id: string,
+  input: ReminderWriteInput
+): Promise<{
+  data: Reminder | null;
+  error: string | null;
+}> {
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from("reminders")
+    .update({
+      title: input.title,
+      description: input.description,
+      reminder_type: input.reminder_type,
+      due_date: input.due_date,
+      is_done: input.is_done,
+    })
+    .eq("id", id)
+    .select("*")
+    .single();
+
+  if (error) {
+    return { data: null, error: error.message };
+  }
+
+  return { data: data as Reminder, error: null };
+}
+
+export async function deleteReminder(id: string): Promise<{ error: string | null }> {
+  const supabase = await createClient();
+
+  const { error } = await supabase.from("reminders").delete().eq("id", id);
+
+  if (error) {
+    return { error: error.message };
+  }
+
+  return { error: null };
 }

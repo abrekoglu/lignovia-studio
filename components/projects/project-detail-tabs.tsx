@@ -3,7 +3,7 @@
 import { FieldNoteList } from "@/components/projects/field-note-list";
 import { ProjectItemsPanel } from "@/components/projects/project-items-panel";
 import { ProjectMaterialsPanel } from "@/components/projects/project-materials-panel";
-import { ReminderList } from "@/components/reminders/reminder-list";
+import { ProjectRemindersPanel } from "@/components/reminders/project-reminders-panel";
 import {
   Card,
   CardContent,
@@ -27,6 +27,7 @@ type ProjectDetailTabsProps = {
   projectId: string;
   description: string | null;
   reminders: Reminder[];
+  remindersTotal: number;
   projectMaterials: MaterialItem[];
   materialItemsTotal: number;
   projectItems: ProjectItem[];
@@ -40,6 +41,7 @@ export function ProjectDetailTabs({
   projectId,
   description,
   reminders,
+  remindersTotal,
   projectMaterials,
   materialItemsTotal,
   projectItems,
@@ -70,14 +72,11 @@ export function ProjectDetailTabs({
           </Card>
         ) : null}
 
-        <Card>
-          <CardHeader>
-            <CardTitle>{tr.reminders}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ReminderList reminders={reminders} />
-          </CardContent>
-        </Card>
+        <ProjectRemindersPanel
+          projectId={projectId}
+          reminders={reminders}
+          remindersTotal={remindersTotal}
+        />
 
         <ProjectMaterialsPanel
           projectId={projectId}
