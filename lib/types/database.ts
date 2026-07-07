@@ -96,6 +96,19 @@ export type ExternalStep = {
   updated_at: string;
 };
 
+export type MaterialItem = {
+  id: string;
+  project_id: string;
+  project_item_id: string | null;
+  name: string;
+  quantity: number;
+  unit: string;
+  notes: string | null;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+};
+
 export type FieldNote = {
   id: string;
   project_id: string | null;

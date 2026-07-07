@@ -1,7 +1,13 @@
 import { tr } from "@/lib/i18n/tr";
-import type { ExternalStep, ProductionStep, ProjectItem } from "@/lib/types/database";
+import type {
+  ExternalStep,
+  MaterialItem,
+  ProductionStep,
+  ProjectItem,
+} from "@/lib/types/database";
 
 import { ExternalStepList } from "./external-step-list";
+import { MaterialItemList } from "./material-item-list";
 import { ProductionStepList } from "./production-step-list";
 import { StatusBadge } from "./status-badge";
 
@@ -9,12 +15,14 @@ type ProjectItemListProps = {
   items: ProjectItem[];
   stepsByItemId?: Map<string, ProductionStep[]>;
   externalStepsByItemId?: Map<string, ExternalStep[]>;
+  materialItemsByItemId?: Map<string, MaterialItem[]>;
 };
 
 export function ProjectItemList({
   items,
   stepsByItemId,
   externalStepsByItemId,
+  materialItemsByItemId,
 }: ProjectItemListProps) {
   if (items.length === 0) {
     return (
@@ -29,7 +37,9 @@ export function ProjectItemList({
       {items.map((item) => {
         const steps = stepsByItemId?.get(item.id) ?? [];
         const externalSteps = externalStepsByItemId?.get(item.id) ?? [];
-        const hasSubLists = steps.length > 0 || externalSteps.length > 0;
+        const materialItems = materialItemsByItemId?.get(item.id) ?? [];
+        const hasSubLists =
+          steps.length > 0 || externalSteps.length > 0 || materialItems.length > 0;
 
         return (
           <li key={item.id} className="px-4 py-3">
@@ -47,6 +57,9 @@ export function ProjectItemList({
                 {steps.length > 0 ? <ProductionStepList steps={steps} /> : null}
                 {externalSteps.length > 0 ? (
                   <ExternalStepList steps={externalSteps} />
+                ) : null}
+                {materialItems.length > 0 ? (
+                  <MaterialItemList items={materialItems} compact />
                 ) : null}
               </div>
             ) : null}

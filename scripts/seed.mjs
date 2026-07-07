@@ -92,6 +92,85 @@ const fieldNotes = [
   },
 ];
 
+async function ensureMaterialItems() {
+  const materials = [
+    {
+      id: "a0000051-0000-4000-8000-000000000051",
+      project_id: PROJECT_ID,
+      project_item_id: "a0000011-0000-4000-8000-000000000011",
+      name: "Kare profil 40×40",
+      quantity: 12,
+      unit: "m",
+      notes: "Demirci — boya öncesi",
+      sort_order: 1,
+    },
+    {
+      id: "a0000052-0000-4000-8000-000000000052",
+      project_id: PROJECT_ID,
+      project_item_id: "a0000011-0000-4000-8000-000000000011",
+      name: "Antrasit toz boya",
+      quantity: 1,
+      unit: "set",
+      notes: "RAL 7016",
+      sort_order: 2,
+    },
+    {
+      id: "a0000053-0000-4000-8000-000000000053",
+      project_id: PROJECT_ID,
+      project_item_id: "a0000012-0000-4000-8000-000000000012",
+      name: "MDF 18 mm",
+      quantity: 4,
+      unit: "levha",
+      notes: "280×207 ebat — ebatçı",
+      sort_order: 1,
+    },
+    {
+      id: "a0000054-0000-4000-8000-000000000054",
+      project_id: PROJECT_ID,
+      project_item_id: "a0000012-0000-4000-8000-000000000012",
+      name: "PVC kenar bant 0,8 mm",
+      quantity: 45,
+      unit: "m",
+      notes: "Gövde dış kenarlar",
+      sort_order: 2,
+    },
+    {
+      id: "a0000055-0000-4000-8000-000000000055",
+      project_id: PROJECT_ID,
+      project_item_id: "a0000012-0000-4000-8000-000000000012",
+      name: "Minifix bağlantı seti",
+      quantity: 24,
+      unit: "adet",
+      notes: null,
+      sort_order: 3,
+    },
+    {
+      id: "a0000056-0000-4000-8000-000000000056",
+      project_id: PROJECT_ID,
+      project_item_id: "a0000012-0000-4000-8000-000000000012",
+      name: "LED kanal profili",
+      quantity: 3,
+      unit: "m",
+      notes: "Arkalık üst hattı",
+      sort_order: 4,
+    },
+    {
+      id: "a0000057-0000-4000-8000-000000000057",
+      project_id: PROJECT_ID,
+      project_item_id: null,
+      name: "Vida ve bağlantı seti (genel)",
+      quantity: 1,
+      unit: "kutu",
+      notes: "Proje geneli — montaj",
+      sort_order: 1,
+    },
+  ];
+
+  for (const item of materials) {
+    await upsert("material_items", item);
+  }
+}
+
 async function ensureFieldNotes() {
   for (const note of fieldNotes) {
     await upsert("field_notes", note);
@@ -116,10 +195,11 @@ async function seed() {
     .maybeSingle();
 
   if (existing) {
-    console.log("Temel seed mevcut, saha notları ve teslim tarihi kontrol ediliyor...");
+    console.log("Temel seed mevcut, saha notları, malzemeler ve teslim tarihi kontrol ediliyor...");
     await ensureFieldNotes();
+    await ensureMaterialItems();
     await ensureProjectDeadline();
-    console.log("Saha notları ve teslim tarihi hazır.");
+    console.log("Saha notları, malzemeler ve teslim tarihi hazır.");
     return;
   }
 
@@ -237,6 +317,7 @@ async function seed() {
   if (activityError) throw new Error(`activities: ${activityError.message}`);
 
   await ensureFieldNotes();
+  await ensureMaterialItems();
 
   console.log("Kozmetik dükkanı seed tamam.");
 }
