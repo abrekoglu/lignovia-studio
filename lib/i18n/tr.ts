@@ -53,6 +53,7 @@ export const tr = {
   productionStepSaveError: "Atölye işi kaydedilemedi",
   productionStepDeleteError: "Atölye işi silinemedi",
   productionStepApplyTemplate: "Şablondan uygula",
+  productionStepAiSuggest: "AI öner",
   productionStepTemplateTitle: "Atölye işi şablonu",
   productionStepTemplateHint: "Hazır iş listesini bileşene ekleyin.",
   productionStepTemplateSelect: "Şablon",
@@ -290,4 +291,30 @@ export const tr = {
     `${applied} uygulandı, ${failed} başarısız.`,
   dailyPlanApplyError: "Seçilen işlemler uygulanamadı.",
   dailyPlanApplyInvalid: "Geçersiz işlem.",
+  stepSuggestionTitle: "AI iş önerisi",
+  stepSuggestionHint: (componentName: string) =>
+    `"${componentName}" bileşeni için atölye işi listesi önerisi.`,
+  stepSuggestionLoading: "Öneriler hazırlanıyor…",
+  stepSuggestionRetry: "Tekrar dene",
+  stepSuggestionEmpty: "Eklenecek yeni öneri bulunamadı.",
+  stepSuggestionEmptyIntro:
+    "Mevcut işler kapsamlı görünüyor — yeni öneri üretilemedi.",
+  stepSuggestionGenerateError: "İş önerisi oluşturulamadı.",
+  stepSuggestionHeuristicNote:
+    "AI anahtarı yok veya yanıt alınamadı — şablon tabanlı öneri kullanıldı.",
+  stepSuggestionHeuristicIntro: (componentName: string, templateName: string) =>
+    `"${componentName}" için "${templateName}" şablonundan uyarlanmış öneriler:`,
+  stepSuggestionHeuristicReason: (templateName: string) =>
+    `${templateName} şablonundan uyarlandı`,
+  stepSuggestionDefaultReason: "Bileşen bağlamına göre önerildi",
+  stepSuggestionSelectAll: "Tümünü seç",
+  stepSuggestionDeselectAll: "Seçimi kaldır",
+  stepSuggestionApply: "Seçilenleri ekle",
+  stepSuggestionApplying: "Ekleniyor…",
+  stepSuggestionNoSelection: "En az bir iş seçin.",
+  stepSuggestionApplySuccess: (count: number) =>
+    count === 1 ? "1 atölye işi eklendi." : `${count} atölye işi eklendi.`,
+  stepSuggestionApplyError: "Seçilen işler eklenemedi.",
+  stepSuggestionAppendConfirm:
+    "Bu bileşende zaten atölye işleri var. Seçilen öneriler mevcut listeye eklenecek. Devam edilsin mi?",
 } as const;

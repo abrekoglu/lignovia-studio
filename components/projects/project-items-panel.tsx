@@ -6,6 +6,7 @@ import { ExternalStepDeleteDialog } from "@/components/projects/external-step-de
 import { ExternalStepFormSheet } from "@/components/projects/external-step-form-sheet";
 import { MaterialItemDeleteDialog } from "@/components/projects/material-item-delete-dialog";
 import { MaterialItemFormSheet } from "@/components/projects/material-item-form-sheet";
+import { ProductionStepAiSheet } from "@/components/projects/production-step-ai-sheet";
 import { ProductionStepDeleteDialog } from "@/components/projects/production-step-delete-dialog";
 import { ProductionStepFormSheet } from "@/components/projects/production-step-form-sheet";
 import { ProductionStepTemplateSheet } from "@/components/projects/production-step-template-sheet";
@@ -59,6 +60,8 @@ export function ProjectItemsPanel({
 
   const [templateSheetOpen, setTemplateSheetOpen] = useState(false);
   const [templateProjectItemId, setTemplateProjectItemId] = useState<string | undefined>();
+  const [aiSheetOpen, setAiSheetOpen] = useState(false);
+  const [aiProjectItemId, setAiProjectItemId] = useState<string | undefined>();
   const [suggestOpen, setSuggestOpen] = useState(suggestTemplates);
 
   const itemsWithoutSteps = useMemo(
@@ -132,6 +135,18 @@ export function ProjectItemsPanel({
   function openApplyTemplate(projectItemId: string) {
     setTemplateProjectItemId(projectItemId);
     setTemplateSheetOpen(true);
+  }
+
+  function openAiSuggest(projectItemId: string) {
+    setAiProjectItemId(projectItemId);
+    setAiSheetOpen(true);
+  }
+
+  function handleAiSheetOpenChange(nextOpen: boolean) {
+    setAiSheetOpen(nextOpen);
+    if (!nextOpen) {
+      setAiProjectItemId(undefined);
+    }
   }
 
   function handleTemplateSheetOpenChange(nextOpen: boolean) {
@@ -252,6 +267,7 @@ export function ProjectItemsPanel({
             onDelete={openDelete}
             onCreateStep={openCreateStep}
             onApplyTemplate={openApplyTemplate}
+            onAiSuggest={openAiSuggest}
             onEditStep={openEditStep}
             onDeleteStep={openDeleteStep}
             onCreateExternalStep={openCreateExternalStep}
@@ -309,6 +325,19 @@ export function ProjectItemsPanel({
           existingStepCount={(stepsByItemId[templateProjectItemId] ?? []).length}
           open={templateSheetOpen}
           onOpenChange={handleTemplateSheetOpenChange}
+        />
+      ) : null}
+
+      {aiProjectItemId ? (
+        <ProductionStepAiSheet
+          projectId={projectId}
+          projectItemId={aiProjectItemId}
+          componentName={
+            items.find((item) => item.id === aiProjectItemId)?.name ?? ""
+          }
+          existingStepCount={(stepsByItemId[aiProjectItemId] ?? []).length}
+          open={aiSheetOpen}
+          onOpenChange={handleAiSheetOpenChange}
         />
       ) : null}
 

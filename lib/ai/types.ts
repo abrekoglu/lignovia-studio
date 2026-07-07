@@ -46,3 +46,26 @@ export type LlmDailyPlanResponse = {
   intro: string;
   items: LlmDailyPlanItem[];
 };
+
+export type StepSuggestionItem = {
+  id: string;
+  name: string;
+  notes: string | null;
+  reason: string;
+};
+
+export type StepSuggestionResult = {
+  intro: string;
+  items: StepSuggestionItem[];
+};
+
+export type LlmStepSuggestionStep = {
+  name: string;
+  notes?: string | null;
+  reason: string;
+};
+
+export type LlmStepSuggestionResponse = {
+  intro: string;
+  steps: LlmStepSuggestionStep[];
+};

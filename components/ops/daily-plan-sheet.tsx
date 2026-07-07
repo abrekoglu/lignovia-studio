@@ -84,10 +84,13 @@ export function DailyPlanSheet({ open, onOpenChange }: DailyPlanSheetProps) {
   }
 
   useEffect(() => {
-    if (sheetOpen && !plan && !loading && !error) {
-      void loadPlan();
+    if (!sheetOpen) {
+      return;
     }
-  }, [sheetOpen, plan, loading, error]);
+    queueMicrotask(() => {
+      void loadPlan();
+    });
+  }, [sheetOpen]);
 
   function toggleItem(item: DailyPlanItem) {
     if (!item.actionable) {

@@ -15,6 +15,7 @@ type ProductionStepListProps = {
   steps: ProductionStep[];
   onCreate?: () => void;
   onApplyTemplate?: () => void;
+  onAiSuggest?: () => void;
   onEdit?: (step: ProductionStep) => void;
   onDelete?: (step: ProductionStep) => void;
 };
@@ -24,16 +25,22 @@ export function ProductionStepList({
   steps,
   onCreate,
   onApplyTemplate,
+  onAiSuggest,
   onEdit,
   onDelete,
 }: ProductionStepListProps) {
-  const hasActions = Boolean(onCreate || onApplyTemplate || onEdit || onDelete);
+  const hasActions = Boolean(onCreate || onApplyTemplate || onAiSuggest || onEdit || onDelete);
 
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between gap-2">
         <p className={typography.subsectionLabel}>{tr.productionSteps}</p>
         <div className="flex flex-wrap gap-2">
+          {onAiSuggest ? (
+            <Button type="button" variant="outline" size="sm" onClick={onAiSuggest}>
+              {tr.productionStepAiSuggest}
+            </Button>
+          ) : null}
           {onApplyTemplate ? (
             <Button type="button" variant="outline" size="sm" onClick={onApplyTemplate}>
               {tr.productionStepApplyTemplate}
