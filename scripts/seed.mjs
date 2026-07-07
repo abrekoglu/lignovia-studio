@@ -72,6 +72,32 @@ async function upsert(table, row, onConflict = "id") {
   if (error) throw new Error(`${table}: ${error.message}`);
 }
 
+const fieldNotes = [
+  {
+    id: "a0000041-0000-4000-8000-000000000041",
+    project_id: PROJECT_ID,
+    client_id: CLIENT_ID,
+    content:
+      "Sol duvar raf hattı — tavan yüksekliği 280 cm, elektrik panosu üstünde 40 cm boşluk bırakılacak.",
+    measurements:
+      "Duvar genişliği: 420 cm | Raf derinliği: 35 cm | Alt raf yüksekliği: 120 cm",
+  },
+  {
+    id: "a0000042-0000-4000-8000-000000000042",
+    project_id: PROJECT_ID,
+    client_id: CLIENT_ID,
+    content:
+      "Banko ön cephe — kasa girişi sağ tarafta, lavabo ünitesi sol köşede birleşecek.",
+    measurements: "Banko uzunluğu: 180 cm | Derinlik: 60 cm | Tezgah yüksekliği: 90 cm",
+  },
+];
+
+async function ensureFieldNotes() {
+  for (const note of fieldNotes) {
+    await upsert("field_notes", note);
+  }
+}
+
 async function seed() {
   const { data: existing } = await supabase
     .from("projects")
@@ -80,7 +106,9 @@ async function seed() {
     .maybeSingle();
 
   if (existing) {
-    console.log("Seed zaten mevcut, atlanıyor.");
+    console.log("Temel seed mevcut, saha notları kontrol ediliyor...");
+    await ensureFieldNotes();
+    console.log("Saha notları hazır.");
     return;
   }
 
@@ -196,6 +224,8 @@ async function seed() {
 
   const { error: activityError } = await supabase.from("activities").insert(activities);
   if (activityError) throw new Error(`activities: ${activityError.message}`);
+
+  await ensureFieldNotes();
 
   console.log("Kozmetik dükkanı seed tamam.");
 }
