@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { FieldNoteList } from "@/components/projects/field-note-list";
 import { ProjectItemList } from "@/components/projects/project-item-list";
 import { StatusBadge } from "@/components/projects/status-badge";
 import { buttonVariants } from "@/components/ui/button";
+import { listExternalStepsByProject } from "@/lib/db/external-steps";
+import { listFieldNotesByProject } from "@/lib/db/field-notes";
 import { listProductionStepsByProject } from "@/lib/db/production-steps";
 import { getProject } from "@/lib/db/projects";
-import type { ProductionStep } from "@/lib/types/database";
 import { formatProjectDeadline } from "@/lib/format/deadline";
 import { tr } from "@/lib/i18n/tr";
 import { cn } from "@/lib/utils";
@@ -17,12 +19,17 @@ type ProjectDetailPageProps = {
 
 export default async function ProjectDetailPage({ params }: ProjectDetailPageProps) {
   const { id } = await params;
-  const [projectResult, stepsResult] = await Promise.all([
-    getProject(id),
-    listProductionStepsByProject(id),
-  ]);
+  const [projectResult, stepsResult, externalStepsResult, fieldNotesResult] =
+    await Promise.all([
+      getProject(id),
+      listProductionStepsByProject(id),
+      listExternalStepsByProject(id),
+      listFieldNotesByProject(id),
+    ]);
   const { data: project, error } = projectResult;
   const { data: productionSteps, error: stepsError } = stepsResult;
+  const { data: externalSteps, error: externalStepsError } = externalStepsResult;
+  const { data: fieldNotes, error: fieldNotesError } = fieldNotesResult;
 
   if (error) {
     return (
@@ -51,6 +58,7 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
   }
 
   const stepsByItemId = groupStepsByItemId(productionSteps ?? []);
+  const externalStepsByItemId = groupStepsByItemId(externalSteps ?? []);
 
   return (
     <div className="flex min-h-full flex-col bg-background">
@@ -86,17 +94,40 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
           </p>
         ) : null}
 
+        {externalStepsError ? (
+          <p className="rounded-md border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+            {tr.externalStepsLoadError}: {externalStepsError}
+          </p>
+        ) : null}
+
+        {fieldNotesError ? (
+          <p className="rounded-md border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+            {tr.fieldNotesLoadError}: {fieldNotesError}
+          </p>
+        ) : null}
+
+        <section className="space-y-3">
+          <h2 className="text-sm font-medium">{tr.fieldNotes}</h2>
+          <FieldNoteList notes={fieldNotes ?? []} />
+        </section>
+
         <section className="space-y-3">
           <h2 className="text-sm font-medium">{tr.projectItems}</h2>
-          <ProjectItemList items={project.project_items} stepsByItemId={stepsByItemId} />
+          <ProjectItemList
+            items={project.project_items}
+            stepsByItemId={stepsByItemId}
+            externalStepsByItemId={externalStepsByItemId}
+          />
         </section>
       </main>
     </div>
   );
 }
 
-function groupStepsByItemId(steps: ProductionStep[]): Map<string, ProductionStep[]> {
-  const grouped = new Map<string, ProductionStep[]>();
+function groupStepsByItemId<T extends { project_item_id: string | null }>(
+  steps: T[]
+): Map<string, T[]> {
+  const grouped = new Map<string, T[]>();
 
   for (const step of steps) {
     if (!step.project_item_id) {

@@ -1,15 +1,21 @@
 import { tr } from "@/lib/i18n/tr";
-import type { ProductionStep, ProjectItem } from "@/lib/types/database";
+import type { ExternalStep, ProductionStep, ProjectItem } from "@/lib/types/database";
 
+import { ExternalStepList } from "./external-step-list";
 import { ProductionStepList } from "./production-step-list";
 import { StatusBadge } from "./status-badge";
 
 type ProjectItemListProps = {
   items: ProjectItem[];
   stepsByItemId?: Map<string, ProductionStep[]>;
+  externalStepsByItemId?: Map<string, ExternalStep[]>;
 };
 
-export function ProjectItemList({ items, stepsByItemId }: ProjectItemListProps) {
+export function ProjectItemList({
+  items,
+  stepsByItemId,
+  externalStepsByItemId,
+}: ProjectItemListProps) {
   if (items.length === 0) {
     return (
       <p className="rounded-lg border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">
@@ -22,6 +28,8 @@ export function ProjectItemList({ items, stepsByItemId }: ProjectItemListProps) 
     <ul className="divide-y rounded-lg border">
       {items.map((item) => {
         const steps = stepsByItemId?.get(item.id) ?? [];
+        const externalSteps = externalStepsByItemId?.get(item.id) ?? [];
+        const hasSubLists = steps.length > 0 || externalSteps.length > 0;
 
         return (
           <li key={item.id} className="px-4 py-3">
@@ -34,9 +42,12 @@ export function ProjectItemList({ items, stepsByItemId }: ProjectItemListProps) 
               </div>
               <StatusBadge status={item.status} className="shrink-0 self-start" />
             </div>
-            {steps.length > 0 ? (
-              <div className="mt-3 border-t pt-3">
-                <ProductionStepList steps={steps} />
+            {hasSubLists ? (
+              <div className="mt-3 space-y-3 border-t pt-3">
+                {steps.length > 0 ? <ProductionStepList steps={steps} /> : null}
+                {externalSteps.length > 0 ? (
+                  <ExternalStepList steps={externalSteps} />
+                ) : null}
               </div>
             ) : null}
           </li>

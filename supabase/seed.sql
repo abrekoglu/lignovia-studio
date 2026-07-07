@@ -140,6 +140,29 @@ VALUES
     3
   );
 
+INSERT INTO field_notes (
+  id,
+  project_id,
+  client_id,
+  content,
+  measurements
+)
+VALUES
+  (
+    'a0000041-0000-4000-8000-000000000041',
+    'a0000002-0000-4000-8000-000000000002',
+    'a0000001-0000-4000-8000-000000000001',
+    'Sol duvar raf hattı — tavan yüksekliği 280 cm, elektrik panosu üstünde 40 cm boşluk bırakılacak.',
+    'Duvar genişliği: 420 cm | Raf derinliği: 35 cm | Alt raf yüksekliği: 120 cm'
+  ),
+  (
+    'a0000042-0000-4000-8000-000000000042',
+    'a0000002-0000-4000-8000-000000000002',
+    'a0000001-0000-4000-8000-000000000001',
+    'Banko ön cephe — kasa girişi sağ tarafta, lavabo ünitesi sol köşede birleşecek.',
+    'Banko uzunluğu: 180 cm | Derinlik: 60 cm | Tezgah yüksekliği: 90 cm'
+  );
+
 INSERT INTO activities (
   project_id,
   project_item_id,
