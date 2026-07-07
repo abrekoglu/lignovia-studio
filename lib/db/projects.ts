@@ -1,5 +1,21 @@
 import { createClient } from "@/lib/supabase/server";
-import type { ProjectWithClient, ProjectWithItems } from "@/lib/types/database";
+import type {
+  Project,
+  ProjectPriority,
+  ProjectStatus,
+  ProjectWithClient,
+  ProjectWithItems,
+} from "@/lib/types/database";
+
+export type ProjectWriteInput = {
+  client_id: string;
+  title: string;
+  status: ProjectStatus;
+  priority: ProjectPriority;
+  description: string | null;
+  deadline: string | null;
+  quoted_price: number | null;
+};
 
 export async function listProjects(): Promise<{
   data: ProjectWithClient[] | null;
@@ -54,4 +70,74 @@ export async function getProject(id: string): Promise<{
   project.project_items.sort((a, b) => a.sort_order - b.sort_order);
 
   return { data: project, error: null };
+}
+
+export async function createProject(input: ProjectWriteInput): Promise<{
+  data: Project | null;
+  error: string | null;
+}> {
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from("projects")
+    .insert({
+      client_id: input.client_id,
+      title: input.title,
+      status: input.status,
+      priority: input.priority,
+      description: input.description,
+      deadline: input.deadline,
+      quoted_price: input.quoted_price,
+    })
+    .select("*")
+    .single();
+
+  if (error) {
+    return { data: null, error: error.message };
+  }
+
+  return { data: data as Project, error: null };
+}
+
+export async function updateProject(
+  id: string,
+  input: ProjectWriteInput
+): Promise<{
+  data: Project | null;
+  error: string | null;
+}> {
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from("projects")
+    .update({
+      client_id: input.client_id,
+      title: input.title,
+      status: input.status,
+      priority: input.priority,
+      description: input.description,
+      deadline: input.deadline,
+      quoted_price: input.quoted_price,
+    })
+    .eq("id", id)
+    .select("*")
+    .single();
+
+  if (error) {
+    return { data: null, error: error.message };
+  }
+
+  return { data: data as Project, error: null };
+}
+
+export async function deleteProject(id: string): Promise<{ error: string | null }> {
+  const supabase = await createClient();
+
+  const { error } = await supabase.from("projects").delete().eq("id", id);
+
+  if (error) {
+    return { error: error.message };
+  }
+
+  return { error: null };
 }

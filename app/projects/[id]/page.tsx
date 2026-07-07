@@ -3,9 +3,11 @@ import { notFound } from "next/navigation";
 
 import { AppShell } from "@/components/layout/app-shell";
 import { ErrorBanner } from "@/components/layout/error-banner";
+import { ProjectDetailActions } from "@/components/projects/project-detail-actions";
 import { ProjectDetailTabs } from "@/components/projects/project-detail-tabs";
 import { StatusBadge } from "@/components/projects/status-badge";
 import { buttonVariants } from "@/components/ui/button";
+import { listClients } from "@/lib/db/clients";
 import { listExternalStepsByProject } from "@/lib/db/external-steps";
 import { listFieldNotesByProject } from "@/lib/db/field-notes";
 import { listMaterialItemsByProject } from "@/lib/db/material-items";
@@ -24,16 +26,25 @@ type ProjectDetailPageProps = {
 
 export default async function ProjectDetailPage({ params }: ProjectDetailPageProps) {
   const { id } = await params;
-  const [projectResult, stepsResult, externalStepsResult, fieldNotesResult, materialItemsResult, remindersResult] =
-    await Promise.all([
-      getProject(id),
-      listProductionStepsByProject(id),
-      listExternalStepsByProject(id),
-      listFieldNotesByProject(id),
-      listMaterialItemsByProject(id),
-      listRemindersByProject(id),
-    ]);
+  const [
+    projectResult,
+    clientsResult,
+    stepsResult,
+    externalStepsResult,
+    fieldNotesResult,
+    materialItemsResult,
+    remindersResult,
+  ] = await Promise.all([
+    getProject(id),
+    listClients(),
+    listProductionStepsByProject(id),
+    listExternalStepsByProject(id),
+    listFieldNotesByProject(id),
+    listMaterialItemsByProject(id),
+    listRemindersByProject(id),
+  ]);
   const { data: project, error } = projectResult;
+  const { data: clients, error: clientsError } = clientsResult;
   const { data: productionSteps, error: stepsError } = stepsResult;
   const { data: externalSteps, error: externalStepsError } = externalStepsResult;
   const { data: fieldNotes, error: fieldNotesError } = fieldNotesResult;
@@ -93,6 +104,9 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
             <p className={typography.bodyMuted}>
               {tr.deadline}: {formatProjectDeadline(project.deadline, project.priority)}
             </p>
+            {!clientsError && clients ? (
+              <ProjectDetailActions project={project} clients={clients} />
+            ) : null}
           </div>
         </div>
       }
@@ -101,6 +115,7 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
       {loadErrors.map((message) => (
         <ErrorBanner key={message} message={message} />
       ))}
+      {clientsError ? <ErrorBanner message={clientsError} /> : null}
 
       <ProjectDetailTabs
         description={project.description}
