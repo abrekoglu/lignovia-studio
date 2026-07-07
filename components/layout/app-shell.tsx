@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { AppNav } from "@/components/layout/app-nav";
+import { typography } from "@/lib/ui/typography";
 import { cn } from "@/lib/utils";
 
 type AppShellProps = {
@@ -25,9 +26,9 @@ export function AppShell({
           <div className="min-w-0 space-y-1">
             {headerContent ?? (
               <>
-                {title ? <h1 className="text-xl font-semibold">{title}</h1> : null}
+                {title ? <h1 className={typography.pageTitle}>{title}</h1> : null}
                 {subtitle ? (
-                  <p className="text-sm text-muted-foreground">{subtitle}</p>
+                  <p className={typography.bodyMuted}>{subtitle}</p>
                 ) : null}
               </>
             )}

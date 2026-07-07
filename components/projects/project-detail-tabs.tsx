@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { tr } from "@/lib/i18n/tr";
+import { typography } from "@/lib/ui/typography";
 import type {
   ExternalStep,
   FieldNote,
@@ -21,6 +22,7 @@ import type {
   ProjectItem,
   Reminder,
 } from "@/lib/types/database";
+import { cn } from "@/lib/utils";
 
 type ProjectDetailTabsProps = {
   description: string | null;
@@ -47,7 +49,7 @@ export function ProjectDetailTabs({
 }: ProjectDetailTabsProps) {
   return (
     <Tabs defaultValue="general" className="gap-4">
-      <TabsList className="grid w-full grid-cols-3">
+      <TabsList variant="line" className="grid w-full grid-cols-3">
         <TabsTrigger value="general">{tr.projectDetailTabGeneral}</TabsTrigger>
         <TabsTrigger value="parts">{tr.projectDetailTabParts}</TabsTrigger>
         <TabsTrigger value="records">{tr.projectDetailTabRecords}</TabsTrigger>
@@ -60,7 +62,9 @@ export function ProjectDetailTabs({
               <CardTitle>{tr.projectDescription}</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="whitespace-pre-wrap text-muted-foreground">{description}</p>
+              <p className={cn("whitespace-pre-wrap", typography.bodyMuted)}>
+                {description}
+              </p>
             </CardContent>
           </Card>
         ) : null}
@@ -83,11 +87,16 @@ export function ProjectDetailTabs({
             {projectMaterials.length > 0 ? (
               <MaterialItemList items={projectMaterials} />
             ) : materialItemsTotal === 0 ? (
-              <p className="rounded-lg border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">
+              <p
+                className={cn(
+                  "rounded-lg border border-dashed px-4 py-6 text-center",
+                  typography.bodyMuted
+                )}
+              >
                 {tr.materialItemsEmpty}
               </p>
             ) : (
-              <p className="text-sm text-muted-foreground">{tr.projectLevelMaterialsEmpty}</p>
+              <p className={typography.bodyMuted}>{tr.projectLevelMaterialsEmpty}</p>
             )}
           </CardContent>
         </Card>

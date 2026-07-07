@@ -1,3 +1,4 @@
+import { typography } from "@/lib/ui/typography";
 import { cn } from "@/lib/utils";
 
 type ErrorBannerProps = {
@@ -9,7 +10,8 @@ export function ErrorBanner({ message, className }: ErrorBannerProps) {
   return (
     <p
       className={cn(
-        "rounded-md border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive",
+        "rounded-md border border-destructive/30 bg-destructive/10 px-4 py-3 text-destructive",
+        typography.body,
         className
       )}
     >

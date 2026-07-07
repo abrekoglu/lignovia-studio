@@ -1,4 +1,5 @@
 import { tr } from "@/lib/i18n/tr";
+import { typography } from "@/lib/ui/typography";
 import type { ProductionStep } from "@/lib/types/database";
 
 import { StepStatusBadge } from "./step-status-badge";
@@ -14,7 +15,7 @@ export function ProductionStepList({ steps }: ProductionStepListProps) {
 
   return (
     <div className="space-y-2 pt-1">
-      <p className="text-xs font-medium text-muted-foreground">{tr.productionSteps}</p>
+      <p className={typography.subsectionLabel}>{tr.productionSteps}</p>
       <ul className="space-y-1.5">
         {steps.map((step) => (
           <li
@@ -22,9 +23,9 @@ export function ProductionStepList({ steps }: ProductionStepListProps) {
             className="flex flex-col gap-1.5 sm:flex-row sm:items-start sm:justify-between"
           >
             <div className="min-w-0 space-y-0.5">
-              <p className="text-sm">{step.name}</p>
+              <p className={typography.body}>{step.name}</p>
               {step.notes ? (
-                <p className="text-xs text-muted-foreground">{step.notes}</p>
+                <p className={typography.caption}>{step.notes}</p>
               ) : null}
             </div>
             <StepStatusBadge status={step.status} className="shrink-0 self-start" />

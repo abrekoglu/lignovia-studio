@@ -5,12 +5,14 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { tr } from "@/lib/i18n/tr";
+import { typography } from "@/lib/ui/typography";
 import type {
   ExternalStep,
   MaterialItem,
   ProductionStep,
   ProjectItem,
 } from "@/lib/types/database";
+import { cn } from "@/lib/utils";
 
 import { ExternalStepList } from "./external-step-list";
 import { MaterialItemList } from "./material-item-list";
@@ -32,7 +34,12 @@ export function ProjectItemList({
 }: ProjectItemListProps) {
   if (items.length === 0) {
     return (
-      <p className="rounded-lg border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">
+      <p
+        className={cn(
+          "rounded-lg border border-dashed px-4 py-6 text-center",
+          typography.bodyMuted
+        )}
+      >
         {tr.projectItemsEmpty}
       </p>
     );
@@ -55,12 +62,12 @@ export function ProjectItemList({
 
         return (
           <AccordionItem key={item.id} value={item.id} className="px-4">
-            <AccordionTrigger className="hover:no-underline">
+            <AccordionTrigger>
               <span className="flex flex-1 items-start justify-between gap-3 pr-2">
                 <span className="min-w-0 space-y-1 text-left">
-                  <span className="block font-medium">{item.name}</span>
+                  <span className={cn("block", typography.emphasis)}>{item.name}</span>
                   {item.description ? (
-                    <span className="block text-xs font-normal text-muted-foreground">
+                    <span className={cn("block font-normal", typography.caption)}>
                       {item.description}
                     </span>
                   ) : null}
@@ -80,7 +87,7 @@ export function ProjectItemList({
                   ) : null}
                 </div>
               ) : (
-                <p className="border-t pt-3 text-sm text-muted-foreground">
+                <p className={cn("border-t pt-3", typography.bodyMuted)}>
                   {tr.projectItemNoDetails}
                 </p>
               )}

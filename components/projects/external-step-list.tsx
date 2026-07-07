@@ -1,4 +1,5 @@
 import { tr } from "@/lib/i18n/tr";
+import { typography } from "@/lib/ui/typography";
 import type { ExternalStep } from "@/lib/types/database";
 
 import { ExternalStepStatusBadge } from "./external-step-status-badge";
@@ -14,7 +15,7 @@ export function ExternalStepList({ steps }: ExternalStepListProps) {
 
   return (
     <div className="space-y-2 pt-1">
-      <p className="text-xs font-medium text-muted-foreground">{tr.externalSteps}</p>
+      <p className={typography.subsectionLabel}>{tr.externalSteps}</p>
       <ul className="space-y-1.5">
         {steps.map((step) => (
           <li
@@ -22,9 +23,11 @@ export function ExternalStepList({ steps }: ExternalStepListProps) {
             className="flex flex-col gap-1.5 sm:flex-row sm:items-start sm:justify-between"
           >
             <div className="min-w-0 space-y-0.5">
-              <p className="text-sm font-medium">{tr.externalVendorType[step.vendor_type]}</p>
+              <p className={typography.emphasis}>
+                {tr.externalVendorType[step.vendor_type]}
+              </p>
               {step.description ? (
-                <p className="text-xs text-muted-foreground">{step.description}</p>
+                <p className={typography.caption}>{step.description}</p>
               ) : null}
             </div>
             <ExternalStepStatusBadge status={step.status} className="shrink-0 self-start" />

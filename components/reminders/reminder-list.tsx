@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ReminderTypeBadge } from "@/components/reminders/reminder-type-badge";
 import { isReminderOverdue, reminderDueLabel } from "@/lib/format/reminder";
 import { tr } from "@/lib/i18n/tr";
+import { typography } from "@/lib/ui/typography";
 import type { Reminder, ReminderWithProject } from "@/lib/types/database";
 import { cn } from "@/lib/utils";
 
@@ -20,7 +21,12 @@ function hasProject(
 export function ReminderList({ reminders, showProject = false }: ReminderListProps) {
   if (reminders.length === 0) {
     return (
-      <p className="rounded-lg border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">
+      <p
+        className={cn(
+          "rounded-lg border border-dashed px-4 py-6 text-center",
+          typography.bodyMuted
+        )}
+      >
         {tr.remindersEmpty}
       </p>
     );
@@ -42,35 +48,37 @@ export function ReminderList({ reminders, showProject = false }: ReminderListPro
             <div className="flex flex-wrap items-center gap-2">
               <ReminderTypeBadge type={reminder.reminder_type} />
               {reminder.is_done ? (
-                <span className="text-xs text-muted-foreground">{tr.reminderDone}</span>
+                <span className={typography.caption}>{tr.reminderDone}</span>
               ) : null}
             </div>
 
             <div className="space-y-1">
               <p
                 className={cn(
-                  "text-sm font-medium",
+                  typography.emphasis,
                   reminder.is_done && "line-through"
                 )}
               >
                 {reminder.title}
               </p>
               {reminder.description ? (
-                <p className="text-xs text-muted-foreground whitespace-pre-wrap">
+                <p className={cn("whitespace-pre-wrap", typography.caption)}>
                   {reminder.description}
                 </p>
               ) : null}
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+            <div
+              className={cn(
+                "flex flex-wrap items-center gap-x-3 gap-y-1",
+                typography.caption
+              )}
+            >
               <span className={cn(overdue && "font-medium text-destructive")}>
                 {tr.reminderDue}: {reminderDueLabel(reminder.due_date, reminder.is_done)}
               </span>
               {showProject && hasProject(reminder) && reminder.project ? (
-                <Link
-                  href={`/projects/${reminder.project.id}`}
-                  className="font-medium text-foreground underline-offset-4 hover:underline"
-                >
+                <Link href={`/projects/${reminder.project.id}`}>
                   {reminder.project.title}
                 </Link>
               ) : null}

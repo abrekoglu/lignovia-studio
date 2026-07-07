@@ -5,6 +5,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { formatProjectDeadline } from "@/lib/format/deadline";
 import type { WeekBounds } from "@/lib/format/week";
 import { tr } from "@/lib/i18n/tr";
+import { typography } from "@/lib/ui/typography";
 import type { ProjectWithClient } from "@/lib/types/database";
 import { cn } from "@/lib/utils";
 
@@ -36,8 +37,8 @@ export function WeeklyCalendar({ week, projects }: WeeklyCalendarProps) {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-sm text-muted-foreground">{tr.calendarWeekLabel}</p>
-          <p className="text-lg font-semibold">{week.label}</p>
+          <p className={typography.caption}>{tr.calendarWeekLabel}</p>
+          <p className={typography.sectionTitle}>{week.label}</p>
         </div>
 
         <div className="flex items-center gap-2">
@@ -76,15 +77,22 @@ export function WeeklyCalendar({ week, projects }: WeeklyCalendarProps) {
             >
               <header className="flex items-center justify-between border-b px-4 py-2">
                 <div className="flex items-baseline gap-2">
-                  <span className="text-sm font-medium capitalize">{day.label}</span>
-                  <span className="text-sm text-muted-foreground">{day.dayNumber}</span>
+                  <span className={cn("capitalize", typography.emphasis)}>
+                    {day.label}
+                  </span>
+                  <span className={typography.bodyMuted}>{day.dayNumber}</span>
                   {day.isToday && (
-                    <span className="rounded-md bg-primary/10 px-1.5 py-0.5 text-xs font-medium text-primary">
+                    <span
+                      className={cn(
+                        "rounded-md bg-primary/10 px-1.5 py-0.5 text-primary",
+                        typography.caption
+                      )}
+                    >
                       {tr.calendarToday}
                     </span>
                   )}
                 </div>
-                <span className="text-xs text-muted-foreground">
+                <span className={typography.caption}>
                   {dayProjects.length > 0
                     ? tr.calendarProjectCount(dayProjects.length)
                     : tr.calendarNoProjects}
@@ -92,7 +100,7 @@ export function WeeklyCalendar({ week, projects }: WeeklyCalendarProps) {
               </header>
 
               {dayProjects.length === 0 ? (
-                <p className="px-4 py-3 text-sm text-muted-foreground">
+                <p className={cn("px-4 py-3", typography.bodyMuted)}>
                   {tr.calendarDayEmpty}
                 </p>
               ) : (
@@ -101,18 +109,20 @@ export function WeeklyCalendar({ week, projects }: WeeklyCalendarProps) {
                     <li key={project.id}>
                       <Link
                         href={`/projects/${project.id}`}
-                        className="flex flex-col gap-2 px-4 py-3 transition-colors hover:bg-muted/50 sm:flex-row sm:items-center sm:justify-between"
+                        className="flex flex-col gap-2 px-4 py-3 transition-colors hover:bg-muted/40 sm:flex-row sm:items-center sm:justify-between"
                       >
                         <div className="min-w-0 space-y-1">
-                          <p className="truncate font-medium">{project.title}</p>
-                          <p className="text-sm text-muted-foreground">
+                          <p className={cn("truncate", typography.emphasis)}>
+                            {project.title}
+                          </p>
+                          <p className={typography.bodyMuted}>
                             {project.client.name}
                           </p>
                         </div>
 
                         <div className="flex shrink-0 flex-wrap items-center gap-3 sm:justify-end">
                           <StatusBadge status={project.status} />
-                          <span className="text-sm text-muted-foreground">
+                          <span className={typography.bodyMuted}>
                             {formatProjectDeadline(project.deadline, project.priority)}
                           </span>
                         </div>

@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { buttonVariants } from "@/components/ui/button";
 import { tr } from "@/lib/i18n/tr";
+import { typography } from "@/lib/ui/typography";
 import { cn } from "@/lib/utils";
 
 const navItems = [
@@ -34,7 +34,7 @@ export function AppNav() {
   const pathname = usePathname();
 
   return (
-    <nav className="flex shrink-0 flex-wrap justify-end gap-2" aria-label="Ana menü">
+    <nav className="flex shrink-0 flex-wrap justify-end gap-1" aria-label="Ana menü">
       {navItems.map((item) => {
         const active = item.isActive(pathname);
 
@@ -44,7 +44,10 @@ export function AppNav() {
             href={item.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              buttonVariants({ variant: active ? "default" : "outline", size: "sm" })
+              typography.body,
+              "relative rounded-md px-2.5 py-1.5 text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground",
+              active &&
+                "text-foreground after:absolute after:inset-x-2.5 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary"
             )}
           >
             {item.label}

@@ -14,6 +14,7 @@ import { listRemindersByProject } from "@/lib/db/reminders";
 import { getProject } from "@/lib/db/projects";
 import { formatProjectDeadline } from "@/lib/format/deadline";
 import { tr } from "@/lib/i18n/tr";
+import { typography } from "@/lib/ui/typography";
 import type { MaterialItem } from "@/lib/types/database";
 import { cn } from "@/lib/utils";
 
@@ -85,11 +86,11 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
           </Link>
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-3">
-              <h1 className="text-xl font-semibold">{project.title}</h1>
+              <h1 className={typography.pageTitle}>{project.title}</h1>
               <StatusBadge status={project.status} />
             </div>
-            <p className="text-sm text-muted-foreground">{project.client.name}</p>
-            <p className="text-sm text-muted-foreground">
+            <p className={typography.bodyMuted}>{project.client.name}</p>
+            <p className={typography.bodyMuted}>
               {tr.deadline}: {formatProjectDeadline(project.deadline, project.priority)}
             </p>
           </div>
