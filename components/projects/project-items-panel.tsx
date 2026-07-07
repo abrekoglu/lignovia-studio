@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 import { ExternalStepDeleteDialog } from "@/components/projects/external-step-delete-dialog";
 import { ExternalStepFormSheet } from "@/components/projects/external-step-form-sheet";
@@ -8,6 +8,8 @@ import { MaterialItemDeleteDialog } from "@/components/projects/material-item-de
 import { MaterialItemFormSheet } from "@/components/projects/material-item-form-sheet";
 import { ProductionStepDeleteDialog } from "@/components/projects/production-step-delete-dialog";
 import { ProductionStepFormSheet } from "@/components/projects/production-step-form-sheet";
+import { ProductionStepTemplateSheet } from "@/components/projects/production-step-template-sheet";
+import { ProductionStepTemplateSuggestDialog } from "@/components/projects/production-step-template-suggest-dialog";
 import { ProjectItemDeleteDialog } from "@/components/projects/project-item-delete-dialog";
 import { ProjectItemFormSheet } from "@/components/projects/project-item-form-sheet";
 import { ProjectItemList } from "@/components/projects/project-item-list";
@@ -33,6 +35,7 @@ type ProjectItemsPanelProps = {
   stepsByItemId: Record<string, ProductionStep[]>;
   externalStepsByItemId: Record<string, ExternalStep[]>;
   materialItemsByItemId: Record<string, MaterialItem[]>;
+  suggestTemplates?: boolean;
 };
 
 export function ProjectItemsPanel({
@@ -41,6 +44,7 @@ export function ProjectItemsPanel({
   stepsByItemId,
   externalStepsByItemId,
   materialItemsByItemId,
+  suggestTemplates = false,
 }: ProjectItemsPanelProps) {
   const [formOpen, setFormOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -52,6 +56,19 @@ export function ProjectItemsPanel({
   const [editingStep, setEditingStep] = useState<ProductionStep | undefined>();
   const [deletingStep, setDeletingStep] = useState<ProductionStep | undefined>();
   const [stepProjectItemId, setStepProjectItemId] = useState<string | undefined>();
+
+  const [templateSheetOpen, setTemplateSheetOpen] = useState(false);
+  const [templateProjectItemId, setTemplateProjectItemId] = useState<string | undefined>();
+  const [suggestOpen, setSuggestOpen] = useState(suggestTemplates);
+
+  const itemsWithoutSteps = useMemo(
+    () =>
+      items.filter((item) => (stepsByItemId[item.id] ?? []).length === 0).map((item) => ({
+        id: item.id,
+        name: item.name,
+      })),
+    [items, stepsByItemId]
+  );
 
   const [externalStepFormOpen, setExternalStepFormOpen] = useState(false);
   const [externalStepDeleteOpen, setExternalStepDeleteOpen] = useState(false);
@@ -110,6 +127,18 @@ export function ProjectItemsPanel({
     setEditingStep(undefined);
     setStepProjectItemId(projectItemId);
     setStepFormOpen(true);
+  }
+
+  function openApplyTemplate(projectItemId: string) {
+    setTemplateProjectItemId(projectItemId);
+    setTemplateSheetOpen(true);
+  }
+
+  function handleTemplateSheetOpenChange(nextOpen: boolean) {
+    setTemplateSheetOpen(nextOpen);
+    if (!nextOpen) {
+      setTemplateProjectItemId(undefined);
+    }
   }
 
   function openEditStep(step: ProductionStep) {
@@ -222,6 +251,7 @@ export function ProjectItemsPanel({
             onEdit={openEdit}
             onDelete={openDelete}
             onCreateStep={openCreateStep}
+            onApplyTemplate={openApplyTemplate}
             onEditStep={openEditStep}
             onDeleteStep={openDeleteStep}
             onCreateExternalStep={openCreateExternalStep}
@@ -270,6 +300,23 @@ export function ProjectItemsPanel({
           onOpenChange={handleStepDeleteOpenChange}
         />
       ) : null}
+
+      {templateProjectItemId ? (
+        <ProductionStepTemplateSheet
+          projectId={projectId}
+          projectItemId={templateProjectItemId}
+          existingStepCount={(stepsByItemId[templateProjectItemId] ?? []).length}
+          open={templateSheetOpen}
+          onOpenChange={handleTemplateSheetOpenChange}
+        />
+      ) : null}
+
+      <ProductionStepTemplateSuggestDialog
+        projectId={projectId}
+        itemsWithoutSteps={itemsWithoutSteps}
+        open={suggestOpen}
+        onOpenChange={setSuggestOpen}
+      />
 
       {externalStepProjectItemId ? (
         <ExternalStepFormSheet

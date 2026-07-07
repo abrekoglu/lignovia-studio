@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { getProjectItem } from "@/lib/db/project-items";
 import {
+  bulkCreateProductionSteps,
   createProductionStep,
   deleteProductionStep,
   updateProductionStep,
@@ -11,6 +12,9 @@ import {
   type ProductionStepWriteInput,
 } from "@/lib/db/production-steps";
 import { ensureMaterialReminder } from "@/lib/ops/follow-up-rules";
+import {
+  getProductionStepTemplate,
+} from "@/lib/production-step-templates";
 import { STEP_STATUSES, type StepStatus } from "@/lib/types/database";
 
 export type ProductionStepActionResult = {
@@ -147,4 +151,70 @@ export async function updateProductionStepStatusAction(
   revalidateProductionStepPaths(projectId);
 
   return { error: null, projectId };
+}
+
+export async function applyProductionStepTemplateAction(
+  projectId: string,
+  projectItemId: string,
+  templateId: string
+): Promise<ProductionStepActionResult> {
+  const template = getProductionStepTemplate(templateId);
+  if (!template) {
+    return { error: "Geçersiz şablon." };
+  }
+
+  const result = await bulkCreateProductionSteps(
+    projectId,
+    projectItemId,
+    template.steps.map((step) => ({
+      name: step.name,
+      notes: step.notes ?? null,
+    }))
+  );
+
+  if (result.error || !result.data) {
+    return { error: result.error ?? "Şablon uygulanamadı." };
+  }
+
+  revalidateProductionStepPaths(projectId);
+
+  return { error: null, projectId };
+}
+
+export async function applyProductionStepTemplateBulkAction(
+  projectId: string,
+  projectItemIds: string[],
+  templateId: string
+): Promise<ProductionStepActionResult & { appliedCount?: number }> {
+  const template = getProductionStepTemplate(templateId);
+  if (!template) {
+    return { error: "Geçersiz şablon." };
+  }
+
+  if (projectItemIds.length === 0) {
+    return { error: null, projectId, appliedCount: 0 };
+  }
+
+  let appliedCount = 0;
+
+  for (const projectItemId of projectItemIds) {
+    const result = await bulkCreateProductionSteps(
+      projectId,
+      projectItemId,
+      template.steps.map((step) => ({
+        name: step.name,
+        notes: step.notes ?? null,
+      }))
+    );
+
+    if (result.error) {
+      return { error: result.error, projectId, appliedCount };
+    }
+
+    appliedCount += 1;
+  }
+
+  revalidateProductionStepPaths(projectId);
+
+  return { error: null, projectId, appliedCount };
 }

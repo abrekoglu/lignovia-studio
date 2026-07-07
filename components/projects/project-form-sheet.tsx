@@ -105,6 +105,15 @@ export function ProjectFormSheet({
     }
 
     setSheetOpen(false);
+
+    const quotedToActive =
+      isEdit && project?.status === "quoted" && status === "active";
+
+    if (quotedToActive && result.projectId) {
+      router.push(`/projects/${result.projectId}?suggestTemplates=1`);
+      return;
+    }
+
     router.refresh();
 
     if (!isEdit && result.projectId) {

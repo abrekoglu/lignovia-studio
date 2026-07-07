@@ -23,10 +23,15 @@ import { cn } from "@/lib/utils";
 
 type ProjectDetailPageProps = {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ suggestTemplates?: string }>;
 };
 
-export default async function ProjectDetailPage({ params }: ProjectDetailPageProps) {
+export default async function ProjectDetailPage({
+  params,
+  searchParams,
+}: ProjectDetailPageProps) {
   const { id } = await params;
+  const { suggestTemplates } = await searchParams;
   const [
     projectResult,
     clientsResult,
@@ -129,6 +134,7 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
         externalStepsByItemId={mapToRecord(externalStepsByItemId)}
         materialItemsByItemId={mapToRecord(materialItemsByItemId)}
         fieldNotes={fieldNotes ?? []}
+        suggestTemplates={suggestTemplates === "1"}
       />
     </AppShell>
   );

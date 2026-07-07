@@ -44,6 +44,24 @@ export const tr = {
   productionStepNotes: "Notlar",
   productionStepSaveError: "Atölye işi kaydedilemedi",
   productionStepDeleteError: "Atölye işi silinemedi",
+  productionStepApplyTemplate: "Şablondan uygula",
+  productionStepTemplateTitle: "Atölye işi şablonu",
+  productionStepTemplateHint: "Hazır iş listesini bileşene ekleyin.",
+  productionStepTemplateSelect: "Şablon",
+  productionStepTemplatePreview: "Önizleme",
+  productionStepTemplateApply: "Uygula",
+  productionStepTemplateApplyError: "Şablon uygulanamadı",
+  productionStepTemplateAppendConfirm:
+    "Bu bileşende zaten atölye işleri var. Şablon adımları mevcut listeye eklenecek. Devam edilsin mi?",
+  productionStepTemplateSuggestTitle: "Üretime geçtiniz",
+  productionStepTemplateSuggestDescription:
+    "Atölye işi olmayan bileşenlere hazır şablon uygulayabilirsiniz.",
+  productionStepTemplateSuggestApply: "Tümüne uygula",
+  productionStepTemplateSuggestLater: "Sonra",
+  productionStepTemplateSuggestEmpty:
+    "Tüm bileşenlerde zaten atölye işi var.",
+  productionStepTemplateSuggestItems: (count: number) =>
+    count === 1 ? "1 bileşen" : `${count} bileşen`,
   externalSteps: "Dış tedarik",
   externalStepsEmpty: "Henüz dış tedarik kaydı yok.",
   externalStepsLoadError: "Dış tedarik yüklenemedi",

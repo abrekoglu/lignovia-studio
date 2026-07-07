@@ -131,3 +131,57 @@ export async function deleteProductionStep(id: string): Promise<{ error: string 
 
   return { error: null };
 }
+
+export type ProductionStepBulkInput = {
+  name: string;
+  notes: string | null;
+};
+
+export async function bulkCreateProductionSteps(
+  projectId: string,
+  projectItemId: string,
+  steps: ProductionStepBulkInput[]
+): Promise<{
+  data: ProductionStep[] | null;
+  error: string | null;
+}> {
+  if (steps.length === 0) {
+    return { data: [], error: null };
+  }
+
+  const supabase = await createClient();
+
+  const { data: lastStep, error: sortError } = await supabase
+    .from("production_steps")
+    .select("sort_order")
+    .eq("project_item_id", projectItemId)
+    .order("sort_order", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (sortError) {
+    return { data: null, error: sortError.message };
+  }
+
+  const startOrder = (lastStep?.sort_order ?? -1) + 1;
+
+  const rows = steps.map((step, index) => ({
+    project_id: projectId,
+    project_item_id: projectItemId,
+    name: step.name,
+    status: "pending" as const,
+    notes: step.notes,
+    sort_order: startOrder + index,
+  }));
+
+  const { data, error } = await supabase
+    .from("production_steps")
+    .insert(rows)
+    .select("*");
+
+  if (error) {
+    return { data: null, error: error.message };
+  }
+
+  return { data: data as ProductionStep[], error: null };
+}

@@ -25,6 +25,7 @@ type ProjectDetailTabsProps = {
   externalStepsByItemId: Record<string, ExternalStep[]>;
   materialItemsByItemId: Record<string, MaterialItem[]>;
   fieldNotes: FieldNote[];
+  suggestTemplates?: boolean;
 };
 
 export function ProjectDetailTabs({
@@ -39,6 +40,7 @@ export function ProjectDetailTabs({
   externalStepsByItemId,
   materialItemsByItemId,
   fieldNotes,
+  suggestTemplates = false,
 }: ProjectDetailTabsProps) {
   return (
     <Tabs defaultValue="work" className="gap-4">
@@ -54,6 +56,7 @@ export function ProjectDetailTabs({
           stepsByItemId={stepsByItemId}
           externalStepsByItemId={externalStepsByItemId}
           materialItemsByItemId={materialItemsByItemId}
+          suggestTemplates={suggestTemplates}
         />
       </TabsContent>
 

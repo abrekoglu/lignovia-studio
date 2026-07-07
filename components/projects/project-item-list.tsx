@@ -32,6 +32,7 @@ type ProjectItemListProps = {
   onEdit?: (item: ProjectItem) => void;
   onDelete?: (item: ProjectItem) => void;
   onCreateStep?: (itemId: string) => void;
+  onApplyTemplate?: (itemId: string) => void;
   onEditStep?: (step: ProductionStep) => void;
   onDeleteStep?: (step: ProductionStep) => void;
   onCreateExternalStep?: (itemId: string) => void;
@@ -51,6 +52,7 @@ export function ProjectItemList({
   onEdit,
   onDelete,
   onCreateStep,
+  onApplyTemplate,
   onEditStep,
   onDeleteStep,
   onCreateExternalStep,
@@ -71,7 +73,8 @@ export function ProjectItemList({
         const externalSteps = externalStepsByItemId?.[item.id] ?? [];
         const materialItems = materialItemsByItemId?.[item.id] ?? [];
         const showProductionSteps =
-          Boolean(onCreateStep || onEditStep || onDeleteStep) || steps.length > 0;
+          Boolean(onCreateStep || onApplyTemplate || onEditStep || onDeleteStep) ||
+          steps.length > 0;
         const showExternalSteps =
           Boolean(onCreateExternalStep || onEditExternalStep || onDeleteExternalStep) ||
           externalSteps.length > 0;
@@ -115,6 +118,9 @@ export function ProjectItemList({
                       steps={steps}
                       onCreate={
                         onCreateStep ? () => onCreateStep(item.id) : undefined
+                      }
+                      onApplyTemplate={
+                        onApplyTemplate ? () => onApplyTemplate(item.id) : undefined
                       }
                       onEdit={onEditStep}
                       onDelete={onDeleteStep}
