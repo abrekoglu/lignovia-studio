@@ -1,0 +1,206 @@
+import { createClient } from "@supabase/supabase-js";
+import dotenv from "dotenv";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const root = join(__dirname, "..");
+
+dotenv.config({ path: join(root, ".env.local") });
+
+const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+if (!url || !key) {
+  console.error("NEXT_PUBLIC_SUPABASE_URL ve SUPABASE_SERVICE_ROLE_KEY gerekli.");
+  process.exit(1);
+}
+
+const supabase = createClient(url, key);
+
+const CLIENT_ID = "a0000001-0000-4000-8000-000000000001";
+const PROJECT_ID = "a0000002-0000-4000-8000-000000000002";
+
+const items = [
+  {
+    id: "a0000011-0000-4000-8000-000000000011",
+    name: "Demir profil raflar",
+    status: "external",
+    description: "Profiller tamamlandı → boya aşamasında",
+    sort_order: 1,
+  },
+  {
+    id: "a0000012-0000-4000-8000-000000000012",
+    name: "Raf mobilyaları (gövde)",
+    status: "finishing",
+    description:
+      "Ebatçıdan alındı; LED/arkalık kanalları açıldı; minifix delikleri sıradaki",
+    sort_order: 2,
+  },
+  {
+    id: "a0000013-0000-4000-8000-000000000013",
+    name: "Banko",
+    status: "new",
+    description: "Henüz başlamadı — detaylar sonra",
+    sort_order: 3,
+  },
+  {
+    id: "a0000014-0000-4000-8000-000000000014",
+    name: "Dolap",
+    status: "new",
+    description: "Henüz başlamadı — detaylar sonra",
+    sort_order: 4,
+  },
+  {
+    id: "a0000015-0000-4000-8000-000000000015",
+    name: "Duvar paneli",
+    status: "new",
+    description: "Henüz başlamadı — detaylar sonra",
+    sort_order: 5,
+  },
+  {
+    id: "a0000016-0000-4000-8000-000000000016",
+    name: "Lavabo ünitesi",
+    status: "new",
+    description: "Henüz başlamadı — detaylar sonra",
+    sort_order: 6,
+  },
+];
+
+async function upsert(table, row, onConflict = "id") {
+  const { error } = await supabase.from(table).upsert(row, { onConflict });
+  if (error) throw new Error(`${table}: ${error.message}`);
+}
+
+async function seed() {
+  const { data: existing } = await supabase
+    .from("projects")
+    .select("id")
+    .eq("id", PROJECT_ID)
+    .maybeSingle();
+
+  if (existing) {
+    console.log("Seed zaten mevcut, atlanıyor.");
+    return;
+  }
+
+  await upsert("clients", {
+    id: CLIENT_ID,
+    name: "Atakan Geçgel",
+    notes: "Kozmetik dükkanı müşterisi",
+  });
+
+  await upsert("projects", {
+    id: PROJECT_ID,
+    client_id: CLIENT_ID,
+    title: "Kozmetik Dükkanı",
+    status: "active",
+    description: "Kozmetik mağazası iç mekan mobilya ve raf işleri",
+    deadline: null,
+    priority: "urgent",
+    spec: {},
+  });
+
+  for (const item of items) {
+    await upsert("project_items", {
+      id: item.id,
+      project_id: PROJECT_ID,
+      name: item.name,
+      status: item.status,
+      description: item.description,
+      sort_order: item.sort_order,
+    });
+  }
+
+  await upsert("external_steps", {
+    id: "a0000021-0000-4000-8000-000000000021",
+    project_id: PROJECT_ID,
+    project_item_id: "a0000011-0000-4000-8000-000000000011",
+    vendor_type: "demirci",
+    description: "Demir profiller üretildi",
+    status: "done",
+    sort_order: 1,
+  });
+
+  await upsert("external_steps", {
+    id: "a0000022-0000-4000-8000-000000000022",
+    project_id: PROJECT_ID,
+    project_item_id: "a0000011-0000-4000-8000-000000000011",
+    vendor_type: "boyaci",
+    description: "Profil boya işlemi",
+    status: "in_progress",
+    sort_order: 2,
+  });
+
+  const steps = [
+    {
+      id: "a0000031-0000-4000-8000-000000000031",
+      name: "Ebatçıdan alındı",
+      status: "done",
+      sort_order: 1,
+    },
+    {
+      id: "a0000032-0000-4000-8000-000000000032",
+      name: "LED/arkalık kanalları açıldı",
+      status: "done",
+      sort_order: 2,
+    },
+    {
+      id: "a0000033-0000-4000-8000-000000000033",
+      name: "Minifix delikleri açılacak",
+      status: "in_progress",
+      sort_order: 3,
+    },
+  ];
+
+  for (const step of steps) {
+    await upsert("production_steps", {
+      id: step.id,
+      project_id: PROJECT_ID,
+      project_item_id: "a0000012-0000-4000-8000-000000000012",
+      name: step.name,
+      status: step.status,
+      sort_order: step.sort_order,
+    });
+  }
+
+  const activities = [
+    {
+      project_id: PROJECT_ID,
+      project_item_id: null,
+      entity_type: "project",
+      entity_id: PROJECT_ID,
+      action: "created",
+      new_value: { status: "active", priority: "urgent" },
+      note: "Seed: Kozmetik dükkanı projesi oluşturuldu",
+    },
+    {
+      project_id: PROJECT_ID,
+      project_item_id: "a0000011-0000-4000-8000-000000000011",
+      entity_type: "project_item",
+      entity_id: "a0000011-0000-4000-8000-000000000011",
+      action: "status_changed",
+      new_value: { status: "external" },
+      note: "Demir profil raflar — boya aşamasında",
+    },
+    {
+      project_id: PROJECT_ID,
+      project_item_id: "a0000012-0000-4000-8000-000000000012",
+      entity_type: "project_item",
+      entity_id: "a0000012-0000-4000-8000-000000000012",
+      action: "status_changed",
+      new_value: { status: "finishing" },
+      note: "Raf mobilyaları — minifix delikleri sıradaki",
+    },
+  ];
+
+  const { error: activityError } = await supabase.from("activities").insert(activities);
+  if (activityError) throw new Error(`activities: ${activityError.message}`);
+
+  console.log("Kozmetik dükkanı seed tamam.");
+}
+
+seed().catch((error) => {
+  console.error("Seed hatası:", error instanceof Error ? error.message : error);
+  process.exit(1);
+});
