@@ -95,49 +95,45 @@ export function ProjectItemList({
 
         return (
           <AccordionItem key={item.id} value={item.id} className="px-4">
-            <AccordionTrigger>
-              <span className="flex flex-1 items-start justify-between gap-3 pr-2">
-                <span className="min-w-0 space-y-1 text-left">
-                  <span className={cn("block", typography.emphasis)}>{item.name}</span>
-                  {item.description ? (
-                    <span className={cn("block font-normal", typography.caption)}>
-                      {item.description}
-                    </span>
-                  ) : null}
-                </span>
-                <span className="flex shrink-0 items-center gap-2">
+            <div className="flex items-start gap-2">
+              <AccordionTrigger className="min-w-0 flex-1">
+                <span className="flex flex-1 items-start justify-between gap-3 pr-2">
+                  <span className="min-w-0 space-y-1 text-left">
+                    <span className={cn("block", typography.emphasis)}>{item.name}</span>
+                    {item.description ? (
+                      <span className={cn("block font-normal", typography.caption)}>
+                        {item.description}
+                      </span>
+                    ) : null}
+                  </span>
                   <StatusBadge status={item.status} />
-                  {onEdit || onDelete ? (
-                    <span
-                      className="flex gap-1"
-                      onClick={(event) => event.stopPropagation()}
-                      onKeyDown={(event) => event.stopPropagation()}
+                </span>
+              </AccordionTrigger>
+              {onEdit || onDelete ? (
+                <span className="flex shrink-0 gap-1 self-center">
+                  {onEdit ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => onEdit(item)}
                     >
-                      {onEdit ? (
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          onClick={() => onEdit(item)}
-                        >
-                          {tr.projectItemEdit}
-                        </Button>
-                      ) : null}
-                      {onDelete ? (
-                        <Button
-                          type="button"
-                          variant="destructive"
-                          size="sm"
-                          onClick={() => onDelete(item)}
-                        >
-                          {tr.projectDeleteAction}
-                        </Button>
-                      ) : null}
-                    </span>
+                      {tr.projectItemEdit}
+                    </Button>
+                  ) : null}
+                  {onDelete ? (
+                    <Button
+                      type="button"
+                      variant="destructive"
+                      size="sm"
+                      onClick={() => onDelete(item)}
+                    >
+                      {tr.projectDeleteAction}
+                    </Button>
                   ) : null}
                 </span>
-              </span>
-            </AccordionTrigger>
+              ) : null}
+            </div>
             <AccordionContent>
               {hasSubLists ? (
                 <div className="space-y-3 border-t pt-3">
