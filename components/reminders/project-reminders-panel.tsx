@@ -13,6 +13,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/lib/ui/empty-state";
 import { tr } from "@/lib/i18n/tr";
 import { typography } from "@/lib/ui/typography";
 import type { Reminder } from "@/lib/types/database";
@@ -76,11 +77,7 @@ export function ProjectRemindersPanel({
         </CardHeader>
         <CardContent>
           {showEmptyState ? (
-            <p
-              className={`rounded-lg border border-dashed px-4 py-6 text-center ${typography.bodyMuted}`}
-            >
-              {tr.remindersEmpty}
-            </p>
+            <EmptyState compact>{tr.remindersEmpty}</EmptyState>
           ) : reminders.length > 0 ? (
             <ReminderList
               reminders={reminders}

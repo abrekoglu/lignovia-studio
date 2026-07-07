@@ -4,8 +4,10 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { EmptyState } from "@/lib/ui/empty-state";
 import { tr } from "@/lib/i18n/tr";
 import { typography } from "@/lib/ui/typography";
+import { listSurface } from "@/lib/ui/surface-styles";
 import type {
   ExternalStep,
   MaterialItem,
@@ -19,6 +21,7 @@ import { ExternalStepList } from "./external-step-list";
 import { MaterialItemList } from "./material-item-list";
 import { ProductionStepList } from "./production-step-list";
 import { RowActionsMenu } from "./row-actions-menu";
+import { StatusBadge } from "./status-badge";
 
 type ProjectItemListProps = {
   projectId: string;
@@ -58,20 +61,11 @@ export function ProjectItemList({
   onDeleteMaterial,
 }: ProjectItemListProps) {
   if (items.length === 0) {
-    return (
-      <p
-        className={cn(
-          "rounded-lg border border-dashed px-4 py-6 text-center",
-          typography.bodyMuted
-        )}
-      >
-        {tr.projectItemsEmpty}
-      </p>
-    );
+    return <EmptyState compact>{tr.projectItemsEmpty}</EmptyState>;
   }
 
   return (
-    <Accordion multiple defaultValue={[]} className="divide-y rounded-lg border">
+    <Accordion multiple defaultValue={[]} className="space-y-2">
       {items.map((item) => {
         const steps = stepsByItemId?.[item.id] ?? [];
         const externalSteps = externalStepsByItemId?.[item.id] ?? [];
@@ -88,25 +82,33 @@ export function ProjectItemList({
           showProductionSteps || showExternalSteps || showMaterialItems;
 
         return (
-          <AccordionItem key={item.id} value={item.id} className="px-4">
-            <div className="flex items-start gap-1">
-              <AccordionTrigger className="min-w-0 flex-1">
-                <ComponentSummary item={item} steps={steps} />
+          <AccordionItem
+            key={item.id}
+            value={item.id}
+            className={cn(listSurface, "border-b-0 px-4 not-last:border-b-0")}
+          >
+            <div className="flex items-center gap-1">
+              <AccordionTrigger className="min-w-0 flex-1 items-center gap-2 py-3 pr-1">
+                <span className="min-w-0 flex-1">
+                  <ComponentSummary item={item} steps={steps} />
+                </span>
+                <span className="ml-auto flex shrink-0 items-center gap-1.5">
+                  <StatusBadge status={item.status} />
+                </span>
               </AccordionTrigger>
               {onEdit || onDelete ? (
-                <span className="shrink-0 self-center">
-                  <RowActionsMenu
-                    onEdit={onEdit ? () => onEdit(item) : undefined}
-                    onDelete={onDelete ? () => onDelete(item) : undefined}
-                    editLabel={tr.projectItemEdit}
-                    deleteLabel={tr.projectDeleteAction}
-                  />
-                </span>
+                <RowActionsMenu
+                  className="self-center"
+                  onEdit={onEdit ? () => onEdit(item) : undefined}
+                  onDelete={onDelete ? () => onDelete(item) : undefined}
+                  editLabel={tr.projectItemEdit}
+                  deleteLabel={tr.projectDeleteAction}
+                />
               ) : null}
             </div>
             <AccordionContent>
               {hasSubLists ? (
-                <div className="space-y-3 border-t pt-3">
+                <div className="space-y-4 border-t border-border/60 pt-4">
                   {showProductionSteps ? (
                     <ProductionStepList
                       projectId={projectId}
@@ -144,7 +146,7 @@ export function ProjectItemList({
                   ) : null}
                 </div>
               ) : (
-                <p className={cn("border-t pt-3", typography.bodyMuted)}>
+                <p className={cn("border-t border-border/60 pt-4", typography.bodyMuted)}>
                   {tr.projectItemNoDetails}
                 </p>
               )}

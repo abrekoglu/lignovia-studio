@@ -2,9 +2,11 @@ import Link from "next/link";
 
 import { StatusBadge } from "@/components/projects/status-badge";
 import { buttonVariants } from "@/components/ui/button";
+import { DataRow } from "@/lib/ui/data-row";
 import { formatProjectDeadline } from "@/lib/format/deadline";
 import type { WeekBounds } from "@/lib/format/week";
 import { tr } from "@/lib/i18n/tr";
+import { listSurface, listSurfaceDivider } from "@/lib/ui/surface-styles";
 import { typography } from "@/lib/ui/typography";
 import type { ProjectWithClient } from "@/lib/types/database";
 import { cn } from "@/lib/utils";
@@ -71,11 +73,11 @@ export function WeeklyCalendar({ week, projects }: WeeklyCalendarProps) {
             <section
               key={day.date}
               className={cn(
-                "rounded-lg border",
-                day.isToday && "border-primary/40 bg-primary/5"
+                listSurface,
+                day.isToday && "border-primary/30 ring-1 ring-primary/10"
               )}
             >
-              <header className="flex items-center justify-between border-b px-4 py-2">
+              <header className="flex items-center justify-between border-b border-border/60 px-4 py-2.5">
                 <div className="flex items-baseline gap-2">
                   <span className={cn("capitalize", typography.emphasis)}>
                     {day.label}
@@ -84,7 +86,7 @@ export function WeeklyCalendar({ week, projects }: WeeklyCalendarProps) {
                   {day.isToday && (
                     <span
                       className={cn(
-                        "rounded-md bg-primary/10 px-1.5 py-0.5 text-primary",
+                        "rounded-full bg-primary/10 px-2 py-0.5 text-primary",
                         typography.caption
                       )}
                     >
@@ -104,30 +106,28 @@ export function WeeklyCalendar({ week, projects }: WeeklyCalendarProps) {
                   {tr.calendarDayEmpty}
                 </p>
               ) : (
-                <ul className="divide-y">
+                <ul className={listSurfaceDivider}>
                   {dayProjects.map((project) => (
-                    <li key={project.id}>
-                      <Link
-                        href={`/projects/${project.id}`}
-                        className="flex flex-col gap-2 px-4 py-3 transition-colors hover:bg-muted/40 sm:flex-row sm:items-center sm:justify-between"
-                      >
-                        <div className="min-w-0 space-y-1">
-                          <p className={cn("truncate", typography.emphasis)}>
-                            {project.title}
-                          </p>
-                          <p className={typography.bodyMuted}>
-                            {project.client.name}
-                          </p>
-                        </div>
-
-                        <div className="flex shrink-0 flex-wrap items-center gap-3 sm:justify-end">
+                    <DataRow
+                      key={project.id}
+                      as="li"
+                      href={`/projects/${project.id}`}
+                      trailing={
+                        <>
                           <StatusBadge status={project.status} />
                           <span className={typography.bodyMuted}>
                             {formatProjectDeadline(project.deadline, project.priority)}
                           </span>
-                        </div>
-                      </Link>
-                    </li>
+                        </>
+                      }
+                    >
+                      <div className="space-y-1">
+                        <p className={cn("truncate", typography.emphasis)}>
+                          {project.title}
+                        </p>
+                        <p className={typography.bodyMuted}>{project.client.name}</p>
+                      </div>
+                    </DataRow>
                   ))}
                 </ul>
               )}

@@ -12,8 +12,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { EmptyState } from "@/lib/ui/empty-state";
 import { tr } from "@/lib/i18n/tr";
-import { typography } from "@/lib/ui/typography";
 import type { FieldNote } from "@/lib/types/database";
 
 type ProjectFieldNotesPanelProps = {
@@ -68,11 +68,7 @@ export function ProjectFieldNotesPanel({
         </CardHeader>
         <CardContent>
           {notes.length === 0 ? (
-            <p
-              className={`rounded-lg border border-dashed px-4 py-6 text-center ${typography.bodyMuted}`}
-            >
-              {tr.fieldNotesEmpty}
-            </p>
+            <EmptyState compact>{tr.fieldNotesEmpty}</EmptyState>
           ) : (
             <FieldNoteList notes={notes} onEdit={openEdit} onDelete={openDelete} />
           )}

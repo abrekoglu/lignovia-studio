@@ -24,39 +24,59 @@ export function AppShell({
   const hasPageHeader = Boolean(title || subtitle || headerContent);
 
   return (
-    <div className="flex min-h-full flex-col bg-background">
-      <header className="border-b px-6 py-4">
-        <div className="mx-auto flex max-w-4xl flex-col gap-3">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex min-h-full bg-background">
+      <aside className="hidden w-56 shrink-0 flex-col border-r border-sidebar-border bg-sidebar md:flex">
+        <div className="border-b border-sidebar-border px-4 py-5">
+          <Link
+            href="/"
+            className={cn(
+              typography.emphasis,
+              "block text-sm tracking-tight transition-colors hover:text-sidebar-primary"
+            )}
+          >
+            {tr.appName}
+          </Link>
+        </div>
+        <AppNav variant="sidebar" />
+      </aside>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="border-b bg-card px-4 py-3 md:hidden">
+          <div className="space-y-3">
             <Link
               href="/"
-              className={cn(
-                typography.emphasis,
-                "text-base tracking-tight transition-colors hover:text-primary"
-              )}
+              className={cn(typography.emphasis, "text-sm tracking-tight")}
             >
               {tr.appName}
             </Link>
-            <AppNav />
+            <AppNav variant="mobile" />
           </div>
-          {hasPageHeader ? (
-            <div className="min-w-0 space-y-1">
+        </header>
+
+        {hasPageHeader ? (
+          <header className="border-b bg-card px-6 py-5 md:px-8">
+            <div className="mx-auto w-full max-w-6xl">
               {headerContent ?? (
-                <>
+                <div className="min-w-0 space-y-1">
                   {title ? <h1 className={typography.pageTitle}>{title}</h1> : null}
                   {subtitle ? (
                     <p className={typography.bodyMuted}>{subtitle}</p>
                   ) : null}
-                </>
+                </div>
               )}
             </div>
-          ) : null}
-        </div>
-      </header>
+          </header>
+        ) : null}
 
-      <main className={cn("mx-auto w-full max-w-4xl flex-1 p-6", mainClassName)}>
-        {children}
-      </main>
+        <main
+          className={cn(
+            "mx-auto w-full max-w-6xl flex-1 p-6 md:p-8",
+            mainClassName
+          )}
+        >
+          {children}
+        </main>
+      </div>
     </div>
   );
 }

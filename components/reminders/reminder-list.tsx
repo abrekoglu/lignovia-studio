@@ -2,8 +2,11 @@ import Link from "next/link";
 
 import { ReminderTypeBadge } from "@/components/reminders/reminder-type-badge";
 import { Button } from "@/components/ui/button";
+import { DataRow } from "@/lib/ui/data-row";
+import { EmptyState } from "@/lib/ui/empty-state";
 import { isReminderOverdue, reminderDueLabel } from "@/lib/format/reminder";
 import { tr } from "@/lib/i18n/tr";
+import { listSurface, listSurfaceDivider } from "@/lib/ui/surface-styles";
 import { typography } from "@/lib/ui/typography";
 import type { Reminder, ReminderWithProject } from "@/lib/types/database";
 import { cn } from "@/lib/utils";
@@ -55,37 +58,11 @@ function ReminderRow({
   const rowHref = !hasActions ? projectHref : null;
 
   const content = (
-    <>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <ReminderTypeBadge type={reminder.reminder_type} />
-          {reminder.is_done ? (
-            <span className={typography.caption}>{tr.reminderDone}</span>
-          ) : null}
-        </div>
-        {hasActions ? (
-          <span className="flex gap-1">
-            {onEdit ? (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => onEdit(reminder)}
-              >
-                {tr.projectItemEdit}
-              </Button>
-            ) : null}
-            {onDelete ? (
-              <Button
-                type="button"
-                variant="destructive"
-                size="sm"
-                onClick={() => onDelete(reminder)}
-              >
-                {tr.projectDeleteAction}
-              </Button>
-            ) : null}
-          </span>
+    <div className="space-y-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <ReminderTypeBadge type={reminder.reminder_type} />
+        {reminder.is_done ? (
+          <span className={typography.caption}>{tr.reminderDone}</span>
         ) : null}
       </div>
 
@@ -124,22 +101,43 @@ function ReminderRow({
           )
         ) : null}
       </div>
-    </>
+    </div>
   );
 
-  return (
-    <li className={cn(reminder.is_done && "opacity-60")}>
-      {rowHref ? (
-        <Link
-          href={rowHref}
-          className="block space-y-2 px-4 py-3 transition-colors hover:bg-muted/40"
+  const trailing = hasActions ? (
+    <>
+      {onEdit ? (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => onEdit(reminder)}
         >
-          {content}
-        </Link>
-      ) : (
-        <div className="space-y-2 px-4 py-3">{content}</div>
-      )}
-    </li>
+          {tr.projectItemEdit}
+        </Button>
+      ) : null}
+      {onDelete ? (
+        <Button
+          type="button"
+          variant="destructive"
+          size="sm"
+          onClick={() => onDelete(reminder)}
+        >
+          {tr.projectDeleteAction}
+        </Button>
+      ) : null}
+    </>
+  ) : undefined;
+
+  return (
+    <DataRow
+      as="li"
+      href={rowHref ?? undefined}
+      muted={reminder.is_done}
+      trailing={trailing}
+    >
+      {content}
+    </DataRow>
   );
 }
 
@@ -152,16 +150,7 @@ export function ReminderList({
   const hasActions = Boolean(onEdit || onDelete);
 
   if (reminders.length === 0 && !hasActions) {
-    return (
-      <p
-        className={cn(
-          "rounded-lg border border-dashed px-4 py-6 text-center",
-          typography.bodyMuted
-        )}
-      >
-        {tr.remindersEmpty}
-      </p>
-    );
+    return <EmptyState compact>{tr.remindersEmpty}</EmptyState>;
   }
 
   if (reminders.length === 0) {
@@ -169,7 +158,7 @@ export function ReminderList({
   }
 
   return (
-    <ul className="divide-y rounded-lg border">
+    <ul className={cn(listSurface, listSurfaceDivider)}>
       {reminders.map((reminder) => (
         <ReminderRow
           key={reminder.id}

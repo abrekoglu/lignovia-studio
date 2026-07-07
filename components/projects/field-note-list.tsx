@@ -1,4 +1,6 @@
 import { Button } from "@/components/ui/button";
+import { DataRow } from "@/lib/ui/data-row";
+import { listSurface, listSurfaceDivider } from "@/lib/ui/surface-styles";
 import { tr } from "@/lib/i18n/tr";
 import { typography } from "@/lib/ui/typography";
 import type { FieldNote } from "@/lib/types/database";
@@ -16,22 +18,14 @@ export function FieldNoteList({ notes, onEdit, onDelete }: FieldNoteListProps) {
   }
 
   return (
-    <ul className="divide-y rounded-lg border">
+    <ul className={cn(listSurface, listSurfaceDivider)}>
       {notes.map((note) => (
-        <li key={note.id} className="space-y-2 px-4 py-3">
-          <div className="flex flex-wrap items-start justify-between gap-2">
-            <div className="min-w-0 flex-1 space-y-1">
-              <p className={cn("whitespace-pre-wrap", typography.body)}>
-                {note.content}
-              </p>
-              {note.measurements ? (
-                <p className={cn("whitespace-pre-wrap", typography.caption)}>
-                  {tr.fieldNoteMeasurements}: {note.measurements}
-                </p>
-              ) : null}
-            </div>
-            {onEdit || onDelete ? (
-              <span className="flex shrink-0 gap-1">
+        <DataRow
+          key={note.id}
+          as="li"
+          trailing={
+            onEdit || onDelete ? (
+              <>
                 {onEdit ? (
                   <Button
                     type="button"
@@ -52,10 +46,21 @@ export function FieldNoteList({ notes, onEdit, onDelete }: FieldNoteListProps) {
                     {tr.projectDeleteAction}
                   </Button>
                 ) : null}
-              </span>
+              </>
+            ) : undefined
+          }
+        >
+          <div className="space-y-1">
+            <p className={cn("whitespace-pre-wrap", typography.body)}>
+              {note.content}
+            </p>
+            {note.measurements ? (
+              <p className={cn("whitespace-pre-wrap", typography.caption)}>
+                {tr.fieldNoteMeasurements}: {note.measurements}
+              </p>
             ) : null}
           </div>
-        </li>
+        </DataRow>
       ))}
     </ul>
   );

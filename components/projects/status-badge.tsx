@@ -1,15 +1,15 @@
-import { badgeVariants } from "@/lib/ui/badge-styles";
 import { tr } from "@/lib/i18n/tr";
+import { StatusPill } from "@/lib/ui/status-pill";
+import type { BadgeTone } from "@/lib/ui/badge-styles";
 import type { ProjectStatus } from "@/lib/types/database";
-import { cn } from "@/lib/utils";
 
-const statusTone: Record<ProjectStatus, Parameters<typeof badgeVariants>[0]> = {
-  new: { tone: "neutral" },
-  quoted: { tone: "sent" },
-  active: { tone: "progress" },
-  external: { tone: "external" },
-  finishing: { tone: "finishing" },
-  done: { tone: "done" },
+const statusTone: Record<ProjectStatus, BadgeTone> = {
+  new: "neutral",
+  quoted: "info",
+  active: "warning",
+  external: "info",
+  finishing: "warning",
+  done: "success",
 };
 
 type StatusBadgeProps = {
@@ -19,8 +19,8 @@ type StatusBadgeProps = {
 
 export function StatusBadge({ status, className }: StatusBadgeProps) {
   return (
-    <span className={cn(badgeVariants(statusTone[status]), className)}>
+    <StatusPill tone={statusTone[status]} className={className}>
       {tr.status[status]}
-    </span>
+    </StatusPill>
   );
 }

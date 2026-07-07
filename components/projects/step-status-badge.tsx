@@ -1,13 +1,13 @@
-import { badgeVariants } from "@/lib/ui/badge-styles";
 import { tr } from "@/lib/i18n/tr";
+import { StatusPill } from "@/lib/ui/status-pill";
+import type { BadgeTone } from "@/lib/ui/badge-styles";
 import type { StepStatus } from "@/lib/types/database";
-import { cn } from "@/lib/utils";
 
-const statusTone: Record<StepStatus, Parameters<typeof badgeVariants>[0]> = {
-  pending: { tone: "neutral" },
-  in_progress: { tone: "progress" },
-  done: { tone: "done" },
-  skipped: { tone: "skipped" },
+const statusTone: Record<StepStatus, BadgeTone> = {
+  pending: "neutral",
+  in_progress: "warning",
+  done: "success",
+  skipped: "neutral",
 };
 
 type StepStatusBadgeProps = {
@@ -17,8 +17,8 @@ type StepStatusBadgeProps = {
 
 export function StepStatusBadge({ status, className }: StepStatusBadgeProps) {
   return (
-    <span className={cn(badgeVariants(statusTone[status]), className)}>
+    <StatusPill tone={statusTone[status]} className={className}>
       {tr.stepStatus[status]}
-    </span>
+    </StatusPill>
   );
 }

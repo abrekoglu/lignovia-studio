@@ -1,10 +1,11 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { DataRow } from "@/lib/ui/data-row";
+import { EmptyState } from "@/lib/ui/empty-state";
 import { tr } from "@/lib/i18n/tr";
 import { typography } from "@/lib/ui/typography";
 import type { ProductionStep } from "@/lib/types/database";
-import { cn } from "@/lib/utils";
 
 import { RowActionsMenu } from "./row-actions-menu";
 import { StepStatusSelect } from "./step-status-select";
@@ -27,7 +28,7 @@ export function ProductionStepList({
   const hasActions = Boolean(onCreate || onEdit || onDelete);
 
   return (
-    <div className="space-y-2 pt-1">
+    <div className="space-y-2">
       <div className="flex items-center justify-between gap-2">
         <p className={typography.subsectionLabel}>{tr.productionSteps}</p>
         {onCreate ? (
@@ -39,38 +40,34 @@ export function ProductionStepList({
 
       {steps.length === 0 ? (
         hasActions ? (
-          <p
-            className={cn(
-              "rounded-md border border-dashed px-3 py-4 text-center",
-              typography.bodyMuted
-            )}
-          >
-            {tr.productionStepsEmpty}
-          </p>
+          <EmptyState compact>{tr.productionStepsEmpty}</EmptyState>
         ) : null
       ) : (
-        <ul className="space-y-1.5">
+        <ul className="space-y-1">
           {steps.map((step) => (
-            <li
+            <DataRow
               key={step.id}
-              className="flex flex-col gap-1.5 sm:flex-row sm:items-start sm:justify-between"
+              as="li"
+              className="rounded-md px-0 py-2 hover:bg-muted/30"
+              trailing={
+                <>
+                  <StepStatusSelect projectId={projectId} step={step} />
+                  <RowActionsMenu
+                    onEdit={onEdit ? () => onEdit(step) : undefined}
+                    onDelete={onDelete ? () => onDelete(step) : undefined}
+                    editLabel={tr.projectItemEdit}
+                    deleteLabel={tr.projectDeleteAction}
+                  />
+                </>
+              }
             >
-              <div className="min-w-0 space-y-0.5">
+              <div className="space-y-0.5">
                 <p className={typography.body}>{step.name}</p>
                 {step.notes ? (
                   <p className={typography.caption}>{step.notes}</p>
                 ) : null}
               </div>
-              <span className="flex shrink-0 items-center gap-1 self-start">
-                <StepStatusSelect projectId={projectId} step={step} />
-                <RowActionsMenu
-                  onEdit={onEdit ? () => onEdit(step) : undefined}
-                  onDelete={onDelete ? () => onDelete(step) : undefined}
-                  editLabel={tr.projectItemEdit}
-                  deleteLabel={tr.projectDeleteAction}
-                />
-              </span>
-            </li>
+            </DataRow>
           ))}
         </ul>
       )}

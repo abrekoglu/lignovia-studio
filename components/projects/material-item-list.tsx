@@ -4,9 +4,12 @@ import { useState } from "react";
 import { Check, Copy } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { DataRow } from "@/lib/ui/data-row";
+import { EmptyState } from "@/lib/ui/empty-state";
 import { formatMaterialListText } from "@/lib/format/material-list";
 import { formatQuantity } from "@/lib/format/quantity";
 import { tr } from "@/lib/i18n/tr";
+import { listSurface, listSurfaceDivider } from "@/lib/ui/surface-styles";
 import { typography } from "@/lib/ui/typography";
 import type { MaterialItem } from "@/lib/types/database";
 import { cn } from "@/lib/utils";
@@ -50,7 +53,7 @@ export function MaterialItemList({
   }
 
   return (
-    <div className={compact ? "space-y-2 pt-1" : "space-y-2"}>
+    <div className={compact ? "space-y-2" : "space-y-2"}>
       {compact || onCreate || items.length > 0 ? (
         <div className="flex items-center justify-between gap-2">
           {compact ? (
@@ -85,49 +88,42 @@ export function MaterialItemList({
 
       {items.length === 0 ? (
         hasActions ? (
-          <p
-            className={cn(
-              "rounded-md border border-dashed px-3 py-4 text-center",
-              typography.bodyMuted
-            )}
-          >
-            {tr.materialItemsEmpty}
-          </p>
+          <EmptyState compact>{tr.materialItemsEmpty}</EmptyState>
         ) : null
       ) : (
-        <ul className={compact ? "space-y-1.5" : "divide-y rounded-lg border"}>
+        <ul
+          className={
+            compact
+              ? "space-y-1"
+              : cn(listSurface, listSurfaceDivider)
+          }
+        >
           {items.map((item) => (
-            <li
+            <DataRow
               key={item.id}
-              className={
-                compact
-                  ? "flex flex-col gap-1.5 sm:flex-row sm:items-start sm:justify-between"
-                  : "space-y-0.5 px-4 py-3"
+              as="li"
+              className={compact ? "rounded-md px-0 py-2 hover:bg-muted/30" : undefined}
+              trailing={
+                <>
+                  <p className={typography.bodyMuted}>
+                    {formatQuantity(item.quantity)} {item.unit}
+                  </p>
+                  <RowActionsMenu
+                    onEdit={onEdit ? () => onEdit(item) : undefined}
+                    onDelete={onDelete ? () => onDelete(item) : undefined}
+                    editLabel={tr.projectItemEdit}
+                    deleteLabel={tr.projectDeleteAction}
+                  />
+                </>
               }
             >
-              <div className="min-w-0 space-y-0.5">
+              <div className="space-y-0.5">
                 <p className={typography.emphasis}>{item.name}</p>
                 {item.notes ? (
                   <p className={typography.caption}>{item.notes}</p>
                 ) : null}
               </div>
-              <span className="flex shrink-0 items-center gap-1 self-start">
-                <p
-                  className={cn(
-                    typography.bodyMuted,
-                    compact && "sm:text-right"
-                  )}
-                >
-                  {formatQuantity(item.quantity)} {item.unit}
-                </p>
-                <RowActionsMenu
-                  onEdit={onEdit ? () => onEdit(item) : undefined}
-                  onDelete={onDelete ? () => onDelete(item) : undefined}
-                  editLabel={tr.projectItemEdit}
-                  deleteLabel={tr.projectDeleteAction}
-                />
-              </span>
-            </li>
+            </DataRow>
           ))}
         </ul>
       )}

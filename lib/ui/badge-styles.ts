@@ -1,21 +1,17 @@
 import { cva } from "class-variance-authority";
 
+export type BadgeTone = "neutral" | "info" | "success" | "warning" | "danger";
+
 export const badgeVariants = cva(
-  "inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium",
+  "inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium",
   {
     variants: {
       tone: {
         neutral: "bg-muted text-muted-foreground",
-        subtle: "bg-secondary text-secondary-foreground",
-        active: "bg-primary/10 text-primary",
-        progress: "bg-[oklch(0.92_0.018_65)] text-[oklch(0.38_0.035_55)]",
-        external: "bg-[oklch(0.93_0.012_75)] text-[oklch(0.36_0.028_70)]",
-        finishing: "bg-[oklch(0.91_0.022_58)] text-[oklch(0.37_0.032_52)]",
-        done: "bg-[oklch(0.93_0.022_145)] text-[oklch(0.36_0.038_145)]",
-        sent: "bg-[oklch(0.93_0.012_75)] text-[oklch(0.36_0.028_70)]",
-        received: "bg-[oklch(0.92_0.015_320)] text-[oklch(0.38_0.028_320)]",
-        skipped: "bg-muted/70 text-muted-foreground",
-        alert: "bg-destructive/10 text-destructive",
+        info: "bg-[oklch(0.95_0.02_250)] text-[oklch(0.38_0.06_250)]",
+        success: "bg-[oklch(0.95_0.03_155)] text-[oklch(0.36_0.06_155)]",
+        warning: "bg-[oklch(0.96_0.04_75)] text-[oklch(0.4_0.08_65)]",
+        danger: "bg-destructive/10 text-destructive",
       },
     },
     defaultVariants: {
@@ -23,3 +19,18 @@ export const badgeVariants = cva(
     },
   }
 );
+
+export const dotVariants = cva("size-1.5 shrink-0 rounded-full", {
+  variants: {
+    tone: {
+      neutral: "bg-muted-foreground",
+      info: "bg-[oklch(0.48_0.12_250)]",
+      success: "bg-[oklch(0.52_0.14_155)]",
+      warning: "bg-[oklch(0.62_0.14_65)]",
+      danger: "bg-destructive",
+    },
+  },
+  defaultVariants: {
+    tone: "neutral",
+  },
+});

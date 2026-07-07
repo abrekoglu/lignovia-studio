@@ -8,8 +8,8 @@ const nextDir = join(root, ".next");
 
 const checks = [
   {
-    name: "warm background token",
-    test: (css) => /--background:\s*#fbfaf7/i.test(css),
+    name: "neutral CRM theme marker",
+    test: (css) => /--crm-theme:\s*neutral/i.test(css),
   },
   {
     name: "Inter font variable",
