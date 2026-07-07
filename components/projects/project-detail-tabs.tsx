@@ -1,6 +1,6 @@
 "use client";
 
-import { FieldNoteList } from "@/components/projects/field-note-list";
+import { ProjectFieldNotesPanel } from "@/components/projects/project-field-notes-panel";
 import { ProjectItemsPanel } from "@/components/projects/project-items-panel";
 import { ProjectMaterialsPanel } from "@/components/projects/project-materials-panel";
 import { ProjectRemindersPanel } from "@/components/reminders/project-reminders-panel";
@@ -96,14 +96,7 @@ export function ProjectDetailTabs({
       </TabsContent>
 
       <TabsContent value="records">
-        <Card>
-          <CardHeader>
-            <CardTitle>{tr.fieldNotes}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <FieldNoteList notes={fieldNotes} />
-          </CardContent>
-        </Card>
+        <ProjectFieldNotesPanel projectId={projectId} notes={fieldNotes} />
       </TabsContent>
     </Tabs>
   );
