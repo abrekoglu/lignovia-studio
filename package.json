@@ -7,6 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "verify:theme": "node scripts/verify-theme.mjs",
+    "check": "npm run build && npm run lint && npm run verify:theme",
     "db:setup": "node scripts/db-setup.mjs",
     "db:migrate": "node scripts/migrate.mjs",
     "db:seed": "node scripts/seed.mjs"
