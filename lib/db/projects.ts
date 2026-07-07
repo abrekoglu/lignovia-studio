@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { DEFAULT_PROJECT_SPEC } from "@/lib/types/project-spec";
 import type {
   Project,
   ProjectPriority,
@@ -13,8 +14,8 @@ export type ProjectWriteInput = {
   status: ProjectStatus;
   priority: ProjectPriority;
   description: string | null;
-  deadline: string | null;
-  quoted_price: number | null;
+  deadline?: string | null;
+  quoted_price?: number | null;
 };
 
 export type ProjectListFilters = {
@@ -101,8 +102,9 @@ export async function createProject(input: ProjectWriteInput): Promise<{
       status: input.status,
       priority: input.priority,
       description: input.description,
-      deadline: input.deadline,
-      quoted_price: input.quoted_price,
+      spec: DEFAULT_PROJECT_SPEC,
+      deadline: input.deadline ?? null,
+      quoted_price: input.quoted_price ?? null,
     })
     .select("*")
     .single();
@@ -123,17 +125,25 @@ export async function updateProject(
 }> {
   const supabase = await createClient();
 
+  const patch: Record<string, unknown> = {
+    client_id: input.client_id,
+    title: input.title,
+    status: input.status,
+    priority: input.priority,
+    description: input.description,
+  };
+
+  if (input.deadline !== undefined) {
+    patch.deadline = input.deadline;
+  }
+
+  if (input.quoted_price !== undefined) {
+    patch.quoted_price = input.quoted_price;
+  }
+
   const { data, error } = await supabase
     .from("projects")
-    .update({
-      client_id: input.client_id,
-      title: input.title,
-      status: input.status,
-      priority: input.priority,
-      description: input.description,
-      deadline: input.deadline,
-      quoted_price: input.quoted_price,
-    })
+    .update(patch)
     .eq("id", id)
     .select("*")
     .single();

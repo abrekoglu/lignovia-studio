@@ -6,6 +6,7 @@ import { useState } from "react";
 import { saveProjectAction } from "@/lib/actions/projects";
 import { ClientFormSheet } from "@/components/clients/client-form-sheet";
 import { tr } from "@/lib/i18n/tr";
+import { isDiscoveryPhase } from "@/lib/types/project-spec";
 import type { Client, Project } from "@/lib/types/database";
 import {
   PROJECT_PRIORITIES,
@@ -48,6 +49,9 @@ export function ProjectFormSheet({
 }: ProjectFormSheetProps) {
   const router = useRouter();
   const isEdit = Boolean(project);
+  const discoveryMode = isEdit ? isDiscoveryPhase(project?.spec, project?.status) : true;
+  const hidePriceAndDeadline = discoveryMode;
+  const hideStatusFields = !isEdit;
   const [internalOpen, setInternalOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -86,16 +90,21 @@ export function ProjectFormSheet({
     const quotedPriceRaw = String(formData.get("quoted_price") ?? "").trim();
     const quotedPrice = quotedPriceRaw ? Number(quotedPriceRaw) : null;
 
-    const result = await saveProjectAction(project?.id ?? null, {
+    const payload: Parameters<typeof saveProjectAction>[1] = {
       title: String(formData.get("title") ?? ""),
       client_id: clientId,
-      status,
-      priority,
+      status: isEdit ? status : "new",
+      priority: isEdit ? priority : "normal",
       description: String(formData.get("description") ?? "") || null,
-      deadline: String(formData.get("deadline") ?? "") || null,
-      quoted_price:
-        quotedPrice !== null && !Number.isNaN(quotedPrice) ? quotedPrice : null,
-    });
+    };
+
+    if (!hidePriceAndDeadline) {
+      payload.deadline = String(formData.get("deadline") ?? "") || null;
+      payload.quoted_price =
+        quotedPrice !== null && !Number.isNaN(quotedPrice) ? quotedPrice : null;
+    }
+
+    const result = await saveProjectAction(project?.id ?? null, payload);
 
     setPending(false);
 
@@ -128,7 +137,11 @@ export function ProjectFormSheet({
         <SheetHeader>
           <SheetTitle>{isEdit ? tr.projectEdit : tr.projectCreate}</SheetTitle>
           <SheetDescription>
-            {isEdit ? project?.title : tr.appTagline}
+            {isEdit
+              ? project?.title
+              : discoveryMode
+                ? tr.projectCreateDiscoveryHint
+                : tr.appTagline}
           </SheetDescription>
         </SheetHeader>
 
@@ -184,78 +197,84 @@ export function ProjectFormSheet({
             </Select>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="status">{tr.projectStatus}</Label>
-              <Select
-                value={status}
-                onValueChange={(value) => {
-                  if (value) setStatus(value as ProjectStatus);
-                }}
-                disabled={pending}
-              >
-                <SelectTrigger id="status" className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {PROJECT_STATUSES.map((item) => (
-                    <SelectItem key={item} value={item}>
-                      {tr.status[item]}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+          {isEdit || !hideStatusFields ? (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="status">{tr.projectStatus}</Label>
+                <Select
+                  value={status}
+                  onValueChange={(value) => {
+                    if (value) setStatus(value as ProjectStatus);
+                  }}
+                  disabled={pending || !isEdit}
+                >
+                  <SelectTrigger id="status" className="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {PROJECT_STATUSES.map((item) => (
+                      <SelectItem key={item} value={item}>
+                        {tr.status[item]}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="priority">{tr.projectPriority}</Label>
+                <Select
+                  value={priority}
+                  onValueChange={(value) => {
+                    if (value) setPriority(value as ProjectPriority);
+                  }}
+                  disabled={pending || !isEdit}
+                >
+                  <SelectTrigger id="priority" className="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {PROJECT_PRIORITIES.map((item) => (
+                      <SelectItem key={item} value={item}>
+                        {tr.priority[item]}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
+          ) : null}
 
+          {!hidePriceAndDeadline ? (
             <div className="space-y-2">
-              <Label htmlFor="priority">{tr.projectPriority}</Label>
-              <Select
-                value={priority}
-                onValueChange={(value) => {
-                  if (value) setPriority(value as ProjectPriority);
-                }}
+              <Label htmlFor="deadline">{tr.deadline}</Label>
+              <Input
+                id="deadline"
+                name="deadline"
+                type="date"
+                defaultValue={project?.deadline ?? ""}
                 disabled={pending}
-              >
-                <SelectTrigger id="priority" className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {PROJECT_PRIORITIES.map((item) => (
-                    <SelectItem key={item} value={item}>
-                      {tr.priority[item]}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              />
             </div>
-          </div>
+          ) : null}
 
-          <div className="space-y-2">
-            <Label htmlFor="deadline">{tr.deadline}</Label>
-            <Input
-              id="deadline"
-              name="deadline"
-              type="date"
-              defaultValue={project?.deadline ?? ""}
-              disabled={pending}
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="quoted_price">{tr.projectQuotedPrice}</Label>
-            <Input
-              id="quoted_price"
-              name="quoted_price"
-              type="number"
-              min="0"
-              step="0.01"
-              inputMode="decimal"
-              defaultValue={
-                project?.quoted_price != null ? String(project.quoted_price) : ""
-              }
-              disabled={pending}
-            />
-          </div>
+          {!hidePriceAndDeadline ? (
+            <div className="space-y-2">
+              <Label htmlFor="quoted_price">{tr.projectQuotedPrice}</Label>
+              <Input
+                id="quoted_price"
+                name="quoted_price"
+                type="number"
+                min="0"
+                step="0.01"
+                inputMode="decimal"
+                defaultValue={
+                  project?.quoted_price != null ? String(project.quoted_price) : ""
+                }
+                disabled={pending}
+              />
+            </div>
+          ) : null}
 
           <div className="space-y-2">
             <Label htmlFor="description">{tr.projectDescription}</Label>
@@ -265,6 +284,7 @@ export function ProjectFormSheet({
               rows={4}
               defaultValue={project?.description ?? ""}
               disabled={pending}
+              placeholder={discoveryMode ? tr.projectDescriptionDiscoveryPlaceholder : undefined}
             />
           </div>
 

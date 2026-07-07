@@ -26,6 +26,8 @@ type ProjectDetailTabsProps = {
   materialItemsByItemId: Record<string, MaterialItem[]>;
   fieldNotes: FieldNote[];
   suggestTemplates?: boolean;
+  defaultTab?: "work" | "info";
+  addFieldNote?: boolean;
 };
 
 export function ProjectDetailTabs({
@@ -41,9 +43,11 @@ export function ProjectDetailTabs({
   materialItemsByItemId,
   fieldNotes,
   suggestTemplates = false,
+  defaultTab = "work",
+  addFieldNote = false,
 }: ProjectDetailTabsProps) {
   return (
-    <Tabs defaultValue="work" className="gap-4">
+    <Tabs defaultValue={defaultTab} className="gap-4">
       <TabsList variant="line" className="grid w-full grid-cols-2">
         <TabsTrigger value="work">{tr.projectDetailTabWork}</TabsTrigger>
         <TabsTrigger value="info">{tr.projectDetailTabInfo}</TabsTrigger>
@@ -69,6 +73,7 @@ export function ProjectDetailTabs({
           projectMaterials={projectMaterials}
           materialItemsTotal={materialItemsTotal}
           fieldNotes={fieldNotes}
+          addFieldNote={addFieldNote}
         />
       </TabsContent>
     </Tabs>

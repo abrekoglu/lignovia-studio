@@ -19,13 +19,15 @@ import type { FieldNote } from "@/lib/types/database";
 type ProjectFieldNotesPanelProps = {
   projectId: string;
   notes: FieldNote[];
+  autoOpenCreate?: boolean;
 };
 
 export function ProjectFieldNotesPanel({
   projectId,
   notes,
+  autoOpenCreate = false,
 }: ProjectFieldNotesPanelProps) {
-  const [formOpen, setFormOpen] = useState(false);
+  const [formOpen, setFormOpen] = useState(autoOpenCreate);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [editingNote, setEditingNote] = useState<FieldNote | undefined>();
   const [deletingNote, setDeletingNote] = useState<FieldNote | undefined>();

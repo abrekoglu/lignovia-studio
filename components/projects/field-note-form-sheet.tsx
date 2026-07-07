@@ -3,7 +3,11 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { FieldNoteMeasurementsEditor } from "@/components/projects/field-note-measurements-editor";
+import { FieldNotePhotosEditor } from "@/components/projects/field-note-photos-editor";
 import { saveFieldNoteAction } from "@/lib/actions/field-notes";
+import type { FieldMeasurement } from "@/lib/field-notes/measurements";
+import { uploadFieldPhotos } from "@/lib/storage/field-photos";
 import { tr } from "@/lib/i18n/tr";
 import type { FieldNote } from "@/lib/types/database";
 import { Button } from "@/components/ui/button";
@@ -36,6 +40,11 @@ export function FieldNoteFormSheet({
   const [internalOpen, setInternalOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [measurements, setMeasurements] = useState<FieldMeasurement[]>([]);
+  const [photoState, setPhotoState] = useState<{
+    existingUrls: string[];
+    newFiles: File[];
+  }>({ existingUrls: [], newFiles: [] });
 
   const isControlled = open !== undefined;
   const sheetOpen = isControlled ? open : internalOpen;
@@ -47,6 +56,11 @@ export function FieldNoteFormSheet({
     onOpenChange?.(nextOpen);
     if (!nextOpen) {
       setError(null);
+      setPhotoState({ existingUrls: [], newFiles: [] });
+    } else if (note) {
+      setPhotoState({ existingUrls: note.photo_urls, newFiles: [] });
+    } else {
+      setPhotoState({ existingUrls: [], newFiles: [] });
     }
   }
 
@@ -57,9 +71,21 @@ export function FieldNoteFormSheet({
 
     const formData = new FormData(event.currentTarget);
 
+    let uploadedUrls: string[] = [];
+    if (photoState.newFiles.length > 0) {
+      const uploadResult = await uploadFieldPhotos(projectId, photoState.newFiles);
+      if (uploadResult.error) {
+        setPending(false);
+        setError(uploadResult.error);
+        return;
+      }
+      uploadedUrls = uploadResult.urls;
+    }
+
     const result = await saveFieldNoteAction(projectId, note?.id ?? null, {
       content: String(formData.get("content") ?? ""),
-      measurements: String(formData.get("measurements") ?? "") || null,
+      measurements,
+      photo_urls: [...photoState.existingUrls, ...uploadedUrls],
     });
 
     setPending(false);
@@ -102,18 +128,18 @@ export function FieldNoteFormSheet({
             />
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="field-note-measurements">
-              {tr.fieldNoteMeasurements}
-            </Label>
-            <Textarea
-              id="field-note-measurements"
-              name="measurements"
-              rows={3}
-              defaultValue={note?.measurements ?? ""}
-              disabled={pending}
-            />
-          </div>
+          <FieldNoteMeasurementsEditor
+            initialRaw={note?.measurements ?? null}
+            disabled={pending}
+            onChange={setMeasurements}
+          />
+
+          <FieldNotePhotosEditor
+            key={note?.id ?? "new"}
+            existingUrls={note?.photo_urls ?? []}
+            disabled={pending}
+            onChange={setPhotoState}
+          />
 
           {error ? (
             <p className="text-sm text-destructive" role="alert">

@@ -46,8 +46,8 @@ function parseProjectInput(raw: ProjectWriteInput): {
       status: raw.status,
       priority: raw.priority,
       description: raw.description?.trim() || null,
-      deadline: raw.deadline || null,
-      quoted_price: raw.quoted_price,
+      ...(raw.deadline !== undefined ? { deadline: raw.deadline || null } : {}),
+      ...(raw.quoted_price !== undefined ? { quoted_price: raw.quoted_price } : {}),
     },
     error: null,
   };

@@ -20,6 +20,7 @@ type ProjectInfoTabProps = {
   projectMaterials: MaterialItem[];
   materialItemsTotal: number;
   fieldNotes: FieldNote[];
+  addFieldNote?: boolean;
 };
 
 export function ProjectInfoTab({
@@ -30,6 +31,7 @@ export function ProjectInfoTab({
   projectMaterials,
   materialItemsTotal,
   fieldNotes,
+  addFieldNote = false,
 }: ProjectInfoTabProps) {
   return (
     <div className="space-y-4">
@@ -52,7 +54,11 @@ export function ProjectInfoTab({
         remindersTotal={remindersTotal}
       />
 
-      <ProjectFieldNotesPanel projectId={projectId} notes={fieldNotes} />
+      <ProjectFieldNotesPanel
+        projectId={projectId}
+        notes={fieldNotes}
+        autoOpenCreate={addFieldNote}
+      />
 
       <ProjectMaterialsPanel
         projectId={projectId}

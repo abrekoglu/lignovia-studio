@@ -8,6 +8,8 @@ import {
   updateFieldNote,
   type FieldNoteWriteInput,
 } from "@/lib/db/field-notes";
+import { serializeFieldMeasurements } from "@/lib/field-notes/measurements";
+import type { FieldMeasurement } from "@/lib/field-notes/measurements";
 
 export type FieldNoteActionResult = {
   error: string | null;
@@ -15,7 +17,11 @@ export type FieldNoteActionResult = {
   projectId?: string;
 };
 
-function parseFieldNoteInput(raw: FieldNoteWriteInput): {
+function parseFieldNoteInput(raw: {
+  content: string;
+  measurements: FieldMeasurement[] | string | null;
+  photo_urls?: string[];
+}): {
   input: FieldNoteWriteInput | null;
   error: string | null;
 } {
@@ -24,10 +30,18 @@ function parseFieldNoteInput(raw: FieldNoteWriteInput): {
     return { input: null, error: "Not içeriği gerekli." };
   }
 
+  let measurements: string | null = null;
+  if (Array.isArray(raw.measurements)) {
+    measurements = serializeFieldMeasurements(raw.measurements);
+  } else {
+    measurements = raw.measurements?.trim() || null;
+  }
+
   return {
     input: {
       content,
-      measurements: raw.measurements?.trim() || null,
+      measurements,
+      photo_urls: raw.photo_urls ?? [],
     },
     error: null,
   };
@@ -36,7 +50,11 @@ function parseFieldNoteInput(raw: FieldNoteWriteInput): {
 export async function saveFieldNoteAction(
   projectId: string,
   fieldNoteId: string | null,
-  raw: FieldNoteWriteInput
+  raw: {
+    content: string;
+    measurements: FieldMeasurement[] | string | null;
+    photo_urls?: string[];
+  }
 ): Promise<FieldNoteActionResult> {
   const parsed = parseFieldNoteInput(raw);
   if (parsed.error || !parsed.input) {

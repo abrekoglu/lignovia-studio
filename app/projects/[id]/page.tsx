@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { AppShell } from "@/components/layout/app-shell";
 import { ErrorBanner } from "@/components/layout/error-banner";
 import { ClientHeader } from "@/components/projects/client-header";
+import { DiscoveryCtaBanner } from "@/components/projects/discovery-cta-banner";
 import { ProjectDetailActions } from "@/components/projects/project-detail-actions";
 import { ProjectDetailTabs } from "@/components/projects/project-detail-tabs";
 import { StatusBadge } from "@/components/projects/status-badge";
@@ -19,11 +20,16 @@ import { formatProjectDeadline } from "@/lib/format/deadline";
 import { tr } from "@/lib/i18n/tr";
 import { typography } from "@/lib/ui/typography";
 import type { MaterialItem } from "@/lib/types/database";
+import { isDiscoveryPhase } from "@/lib/types/project-spec";
 import { cn } from "@/lib/utils";
 
 type ProjectDetailPageProps = {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ suggestTemplates?: string }>;
+  searchParams: Promise<{
+    suggestTemplates?: string;
+    tab?: string;
+    addFieldNote?: string;
+  }>;
 };
 
 export default async function ProjectDetailPage({
@@ -31,7 +37,7 @@ export default async function ProjectDetailPage({
   searchParams,
 }: ProjectDetailPageProps) {
   const { id } = await params;
-  const { suggestTemplates } = await searchParams;
+  const { suggestTemplates, tab, addFieldNote } = await searchParams;
   const [
     projectResult,
     clientsResult,
@@ -90,6 +96,9 @@ export default async function ProjectDetailPage({
     remindersError && `${tr.remindersLoadError}: ${remindersError}`,
   ].filter(Boolean) as string[];
 
+  const showDiscoveryCta = isDiscoveryPhase(project.spec, project.status);
+  const defaultTab = tab === "info" ? "info" : "work";
+
   return (
     <AppShell
       headerContent={
@@ -122,6 +131,10 @@ export default async function ProjectDetailPage({
       ))}
       {clientsError ? <ErrorBanner message={clientsError} /> : null}
 
+      {showDiscoveryCta ? (
+        <DiscoveryCtaBanner projectId={project.id} fieldNotes={fieldNotes ?? []} />
+      ) : null}
+
       <ProjectDetailTabs
         projectId={project.id}
         description={project.description}
@@ -135,6 +148,8 @@ export default async function ProjectDetailPage({
         materialItemsByItemId={mapToRecord(materialItemsByItemId)}
         fieldNotes={fieldNotes ?? []}
         suggestTemplates={suggestTemplates === "1"}
+        defaultTab={defaultTab}
+        addFieldNote={addFieldNote === "1"}
       />
     </AppShell>
   );

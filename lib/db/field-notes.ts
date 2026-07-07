@@ -4,6 +4,7 @@ import type { FieldNote } from "@/lib/types/database";
 export type FieldNoteWriteInput = {
   content: string;
   measurements: string | null;
+  photo_urls?: string[];
 };
 
 export async function listFieldNotesByProject(projectId: string): Promise<{
@@ -40,6 +41,7 @@ export async function createFieldNote(
       project_id: projectId,
       content: input.content,
       measurements: input.measurements,
+      photo_urls: input.photo_urls ?? [],
     })
     .select("*")
     .single();
@@ -65,6 +67,7 @@ export async function updateFieldNote(
     .update({
       content: input.content,
       measurements: input.measurements,
+      photo_urls: input.photo_urls ?? [],
     })
     .eq("id", id)
     .select("*")
