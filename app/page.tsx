@@ -4,6 +4,7 @@ import { DashboardSection } from "@/components/dashboard/dashboard-section";
 import { TodayExternalList } from "@/components/dashboard/today-external-list";
 import { TodayQuickActions } from "@/components/dashboard/today-quick-actions";
 import { TodayWorkshopList } from "@/components/dashboard/today-workshop-list";
+import { ShoppingListPanel } from "@/components/ops/shopping-list-panel";
 import { ProjectList } from "@/components/projects/project-list";
 import { ReminderList } from "@/components/reminders/reminder-list";
 import { listClients } from "@/lib/db/clients";
@@ -13,6 +14,7 @@ import {
   listPendingExternalSteps,
   listUpcomingDeadlines,
 } from "@/lib/db/dashboard";
+import { listAggregatedShoppingMaterials } from "@/lib/db/shopping-list";
 import { tr } from "@/lib/i18n/tr";
 
 export default async function Home() {
@@ -21,12 +23,14 @@ export default async function Home() {
     externalResult,
     deadlinesResult,
     overdueResult,
+    shoppingResult,
     clientsResult,
   ] = await Promise.all([
     listInProgressProductionSteps(),
     listPendingExternalSteps(),
     listUpcomingDeadlines(),
     listOverdueReminders(),
+    listAggregatedShoppingMaterials(6),
     listClients(),
   ]);
 
@@ -35,6 +39,7 @@ export default async function Home() {
     externalResult.error ??
     deadlinesResult.error ??
     overdueResult.error ??
+    shoppingResult.error ??
     clientsResult.error;
 
   return (
@@ -49,6 +54,18 @@ export default async function Home() {
 
           <DashboardSection title={tr.todayExternalPending}>
             <TodayExternalList steps={externalResult.data ?? []} />
+          </DashboardSection>
+
+          <DashboardSection
+            title={tr.todayShoppingList}
+            viewAllHref="/shopping"
+            viewAllLabel={tr.shoppingListViewAll}
+          >
+            <ShoppingListPanel
+              items={shoppingResult.data ?? []}
+              compact
+              viewAllHref="/shopping"
+            />
           </DashboardSection>
 
           <DashboardSection

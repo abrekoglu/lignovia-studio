@@ -76,6 +76,25 @@ export async function updateProjectItem(
   return { data: data as ProjectItem, error: null };
 }
 
+export async function getProjectItem(id: string): Promise<{
+  data: ProjectItem | null;
+  error: string | null;
+}> {
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from("project_items")
+    .select("*")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (error) {
+    return { data: null, error: error.message };
+  }
+
+  return { data: data as ProjectItem | null, error: null };
+}
+
 export async function deleteProjectItem(id: string): Promise<{ error: string | null }> {
   const supabase = await createClient();
 

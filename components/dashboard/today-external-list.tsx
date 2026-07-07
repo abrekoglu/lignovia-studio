@@ -1,3 +1,5 @@
+import { ExternalStepFollowUpButtons } from "@/components/ops/external-step-follow-up-buttons";
+import { WhatsAppPrepareButton } from "@/components/ops/whatsapp-prepare-button";
 import { ExternalStepStatusBadge } from "@/components/projects/external-step-status-badge";
 import { DataRow } from "@/lib/ui/data-row";
 import { EmptyState } from "@/lib/ui/empty-state";
@@ -25,24 +27,39 @@ export function TodayExternalList({ steps }: TodayExternalListProps) {
   }
 
   return (
-    <ul className={cn(listSurface, listSurfaceDivider)}>
+    <ul className={cn(listSurface, listSurfaceDivider, "divide-y-0 space-y-2 bg-transparent p-0")}>
       {steps.map((step) => (
-        <DataRow
+        <li
           key={step.id}
-          as="li"
-          href={`/projects/${step.project.id}`}
-          trailing={<ExternalStepStatusBadge status={step.status} />}
+          className={cn(listSurface, "space-y-2 rounded-md border border-border/60 p-3")}
         >
-          <div className="space-y-1">
-            <p className={typography.emphasis}>
-              {tr.externalVendorType[step.vendor_type]}
-            </p>
-            {step.description ? (
-              <p className={typography.caption}>{step.description}</p>
-            ) : null}
-            <p className={typography.caption}>{stepMeta(step)}</p>
+          <DataRow
+            as="div"
+            href={`/projects/${step.project.id}`}
+            className="px-0 py-0 hover:bg-transparent"
+            trailing={<ExternalStepStatusBadge status={step.status} />}
+          >
+            <div className="space-y-1">
+              <p className={typography.emphasis}>
+                {tr.externalVendorType[step.vendor_type]}
+              </p>
+              {step.description ? (
+                <p className={typography.caption}>{step.description}</p>
+              ) : null}
+              <p className={typography.caption}>{stepMeta(step)}</p>
+            </div>
+          </DataRow>
+          <div className="flex flex-wrap items-center gap-2">
+            <WhatsAppPrepareButton
+              step={step}
+              componentName={step.project_item?.name ?? step.project.title}
+            />
+            <ExternalStepFollowUpButtons
+              projectId={step.project.id}
+              step={step}
+            />
           </div>
-        </DataRow>
+        </li>
       ))}
     </ul>
   );

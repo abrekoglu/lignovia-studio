@@ -12,6 +12,25 @@ export type ExternalStepWriteInput = {
   notes: string | null;
 };
 
+export async function getExternalStep(id: string): Promise<{
+  data: ExternalStep | null;
+  error: string | null;
+}> {
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from("external_steps")
+    .select("*")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (error) {
+    return { data: null, error: error.message };
+  }
+
+  return { data: data as ExternalStep | null, error: null };
+}
+
 export async function listExternalStepsByProject(projectId: string): Promise<{
   data: ExternalStep[] | null;
   error: string | null;

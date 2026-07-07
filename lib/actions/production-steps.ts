@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 
+import { getProjectItem } from "@/lib/db/project-items";
 import {
   createProductionStep,
   deleteProductionStep,
@@ -9,6 +10,7 @@ import {
   updateProductionStepStatus,
   type ProductionStepWriteInput,
 } from "@/lib/db/production-steps";
+import { ensureMaterialReminder } from "@/lib/ops/follow-up-rules";
 import { STEP_STATUSES, type StepStatus } from "@/lib/types/database";
 
 export type ProductionStepActionResult = {
@@ -40,6 +42,32 @@ function parseProductionStepInput(raw: ProductionStepWriteInput): {
   };
 }
 
+function revalidateProductionStepPaths(projectId: string) {
+  revalidatePath("/");
+  revalidatePath(`/projects/${projectId}`);
+}
+
+async function scheduleMaterialIfInProgress(
+  projectId: string,
+  projectItemId: string,
+  stepId: string,
+  stepName: string,
+  status: StepStatus
+): Promise<void> {
+  if (status !== "in_progress") {
+    return;
+  }
+
+  const itemResult = await getProjectItem(projectItemId);
+  await ensureMaterialReminder(
+    projectId,
+    projectItemId,
+    stepId,
+    stepName,
+    itemResult.data?.name ?? null
+  );
+}
+
 export async function saveProductionStepAction(
   projectId: string,
   projectItemId: string,
@@ -59,7 +87,15 @@ export async function saveProductionStepAction(
     return { error: result.error ?? "Atölye işi kaydedilemedi." };
   }
 
-  revalidatePath(`/projects/${projectId}`);
+  await scheduleMaterialIfInProgress(
+    projectId,
+    projectItemId,
+    result.data.id,
+    result.data.name,
+    result.data.status
+  );
+
+  revalidateProductionStepPaths(projectId);
 
   return {
     error: null,
@@ -78,7 +114,7 @@ export async function deleteProductionStepAction(
     return { error };
   }
 
-  revalidatePath(`/projects/${projectId}`);
+  revalidateProductionStepPaths(projectId);
 
   return { error: null, projectId };
 }
@@ -92,13 +128,23 @@ export async function updateProductionStepStatusAction(
     return { error: "Geçersiz durum." };
   }
 
-  const { error } = await updateProductionStepStatus(productionStepId, status);
+  const { data, error } = await updateProductionStepStatus(productionStepId, status);
 
-  if (error) {
-    return { error };
+  if (error || !data) {
+    return { error: error ?? "Atölye işi güncellenemedi." };
   }
 
-  revalidatePath(`/projects/${projectId}`);
+  if (data.project_item_id) {
+    await scheduleMaterialIfInProgress(
+      projectId,
+      data.project_item_id,
+      data.id,
+      data.name,
+      data.status
+    );
+  }
+
+  revalidateProductionStepPaths(projectId);
 
   return { error: null, projectId };
 }

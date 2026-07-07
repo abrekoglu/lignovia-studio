@@ -1,3 +1,4 @@
+import { addDays, toDateString } from "@/lib/format/date";
 import { createClient } from "@/lib/supabase/server";
 import type {
   Reminder,
@@ -206,4 +207,60 @@ export async function deleteReminder(id: string): Promise<{ error: string | null
   }
 
   return { error: null };
+}
+
+export async function findOpenReminderByDescription(description: string): Promise<{
+  data: Reminder | null;
+  error: string | null;
+}> {
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from("reminders")
+    .select("*")
+    .eq("description", description)
+    .eq("is_done", false)
+    .maybeSingle();
+
+  if (error) {
+    return { data: null, error: error.message };
+  }
+
+  return { data: data as Reminder | null, error: null };
+}
+
+export async function postponeReminder(
+  id: string,
+  days: number
+): Promise<{
+  data: Reminder | null;
+  error: string | null;
+}> {
+  const supabase = await createClient();
+
+  const { data: current, error: fetchError } = await supabase
+    .from("reminders")
+    .select("due_date")
+    .eq("id", id)
+    .single();
+
+  if (fetchError) {
+    return { data: null, error: fetchError.message };
+  }
+
+  const baseDate = current.due_date ? new Date(current.due_date) : new Date();
+  const nextDue = toDateString(addDays(baseDate, days));
+
+  const { data, error } = await supabase
+    .from("reminders")
+    .update({ due_date: nextDue })
+    .eq("id", id)
+    .select("*")
+    .single();
+
+  if (error) {
+    return { data: null, error: error.message };
+  }
+
+  return { data: data as Reminder, error: null };
 }

@@ -5,10 +5,13 @@ import { revalidatePath } from "next/cache";
 import {
   createExternalStep,
   deleteExternalStep,
+  getExternalStep,
   updateExternalStep,
   updateExternalStepStatus,
   type ExternalStepWriteInput,
 } from "@/lib/db/external-steps";
+import { getProjectItem } from "@/lib/db/project-items";
+import { ensureExternalFollowUpReminder } from "@/lib/ops/follow-up-rules";
 import {
   EXTERNAL_STEP_STATUSES,
   EXTERNAL_VENDOR_TYPES,
@@ -44,6 +47,35 @@ function parseExternalStepInput(raw: ExternalStepWriteInput): {
   };
 }
 
+function revalidateExternalStepPaths(projectId: string) {
+  revalidatePath("/");
+  revalidatePath(`/projects/${projectId}`);
+}
+
+async function scheduleFollowUpForStep(
+  stepId: string,
+  projectId: string,
+  projectItemId: string | null
+): Promise<void> {
+  const stepResult = await getExternalStep(stepId);
+  if (!stepResult.data) {
+    return;
+  }
+
+  let componentName: string | null = null;
+  if (projectItemId) {
+    const itemResult = await getProjectItem(projectItemId);
+    componentName = itemResult.data?.name ?? null;
+  }
+
+  await ensureExternalFollowUpReminder(
+    projectId,
+    projectItemId,
+    stepResult.data,
+    componentName
+  );
+}
+
 export async function saveExternalStepAction(
   projectId: string,
   projectItemId: string,
@@ -63,7 +95,9 @@ export async function saveExternalStepAction(
     return { error: result.error ?? "Dış tedarik kaydedilemedi." };
   }
 
-  revalidatePath(`/projects/${projectId}`);
+  await scheduleFollowUpForStep(result.data.id, projectId, projectItemId);
+
+  revalidateExternalStepPaths(projectId);
 
   return {
     error: null,
@@ -82,7 +116,7 @@ export async function deleteExternalStepAction(
     return { error };
   }
 
-  revalidatePath(`/projects/${projectId}`);
+  revalidateExternalStepPaths(projectId);
 
   return { error: null, projectId };
 }
@@ -96,13 +130,15 @@ export async function updateExternalStepStatusAction(
     return { error: "Geçersiz durum." };
   }
 
-  const { error } = await updateExternalStepStatus(externalStepId, status);
+  const { data, error } = await updateExternalStepStatus(externalStepId, status);
 
-  if (error) {
-    return { error };
+  if (error || !data) {
+    return { error: error ?? "Dış tedarik güncellenemedi." };
   }
 
-  revalidatePath(`/projects/${projectId}`);
+  await scheduleFollowUpForStep(data.id, projectId, data.project_item_id);
+
+  revalidateExternalStepPaths(projectId);
 
   return { error: null, projectId };
 }

@@ -217,4 +217,18 @@ export const tr = {
     received: "Alındı",
     done: "Tamamlandı",
   },
+  opsWhatsAppPrepare: "Mesaj hazırla",
+  opsWhatsAppCopy: "Mesajı kopyala",
+  opsFollowUpReceived: "Alındı",
+  opsFollowUpPostpone: "+3 gün ertele",
+  shoppingList: "Alışveriş listesi",
+  shoppingListSubtitle: "Aktif projelerden birleştirilmiş malzemeler",
+  shoppingListHint: "Tüm aktif projelerden malzemeler birleştirildi.",
+  shoppingListEmpty: "Alınacak malzeme yok.",
+  shoppingListCopy: "Listeyi kopyala",
+  shoppingListViewAll: "Tümünü gör →",
+  shoppingListMore: (count: number) =>
+    count === 1 ? "+1 kalem daha" : `+${count} kalem daha`,
+  shoppingListLoadError: "Alışveriş listesi yüklenemedi",
+  todayShoppingList: "Alışveriş listesi",
 } as const;

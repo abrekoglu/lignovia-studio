@@ -124,6 +124,7 @@ export function ProjectItemList({
                     <ExternalStepList
                       projectId={projectId}
                       steps={externalSteps}
+                      componentName={item.name}
                       onCreate={
                         onCreateExternalStep
                           ? () => onCreateExternalStep(item.id)
