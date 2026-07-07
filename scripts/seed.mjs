@@ -98,6 +98,16 @@ async function ensureFieldNotes() {
   }
 }
 
+async function ensureProjectDeadline() {
+  const { error } = await supabase
+    .from("projects")
+    .update({ deadline: "2026-07-10" })
+    .eq("id", PROJECT_ID)
+    .is("deadline", null);
+
+  if (error) throw new Error(`projects deadline: ${error.message}`);
+}
+
 async function seed() {
   const { data: existing } = await supabase
     .from("projects")
@@ -106,9 +116,10 @@ async function seed() {
     .maybeSingle();
 
   if (existing) {
-    console.log("Temel seed mevcut, saha notları kontrol ediliyor...");
+    console.log("Temel seed mevcut, saha notları ve teslim tarihi kontrol ediliyor...");
     await ensureFieldNotes();
-    console.log("Saha notları hazır.");
+    await ensureProjectDeadline();
+    console.log("Saha notları ve teslim tarihi hazır.");
     return;
   }
 
@@ -124,7 +135,7 @@ async function seed() {
     title: "Kozmetik Dükkanı",
     status: "active",
     description: "Kozmetik mağazası iç mekan mobilya ve raf işleri",
-    deadline: null,
+    deadline: "2026-07-10",
     priority: "urgent",
     spec: {},
   });

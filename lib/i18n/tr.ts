@@ -21,6 +21,17 @@ export const tr = {
   deadlineAsap: "En kısa zamanda",
   deadlineNone: "Tarih yok",
   calendar: "Takvim",
+  calendarSubtitle: "Proje teslim tarihleri — haftalık görünüm",
+  calendarWeekLabel: "Hafta",
+  calendarPrevWeek: "← Önceki",
+  calendarNextWeek: "Sonraki →",
+  calendarThisWeek: "Bu hafta",
+  calendarToday: "Bugün",
+  calendarDayEmpty: "Bu gün teslim yok.",
+  calendarNoProjects: "Teslim yok",
+  calendarLoadError: "Takvim yüklenemedi",
+  calendarProjectCount: (count: number) =>
+    count === 1 ? "1 proje" : `${count} proje`,
   status: {
     new: "Yeni",
     quoted: "Teklif",

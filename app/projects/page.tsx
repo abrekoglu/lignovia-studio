@@ -16,9 +16,14 @@ export default async function ProjectsPage() {
             <h1 className="text-xl font-semibold">{tr.projects}</h1>
             <p className="text-sm text-muted-foreground">{tr.appTagline}</p>
           </div>
-          <Link href="/" className={cn(buttonVariants({ variant: "outline" }))}>
-            {tr.dashboard}
-          </Link>
+          <div className="flex shrink-0 gap-2">
+            <Link href="/calendar" className={cn(buttonVariants({ variant: "outline" }))}>
+              {tr.calendar}
+            </Link>
+            <Link href="/" className={cn(buttonVariants({ variant: "ghost" }))}>
+              {tr.dashboard}
+            </Link>
+          </div>
         </div>
       </header>
 

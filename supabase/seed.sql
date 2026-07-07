@@ -22,7 +22,7 @@ VALUES (
   'Kozmetik Dükkanı',
   'active',
   'Kozmetik mağazası iç mekan mobilya ve raf işleri',
-  NULL,
+  '2026-07-10',
   'urgent'
 );
 
