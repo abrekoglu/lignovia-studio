@@ -14,6 +14,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { approvePlanAction } from "@/lib/actions/project-spec";
+import { StartQuotingButton } from "@/components/projects/start-quoting-button";
 import { tr } from "@/lib/i18n/tr";
 import { typography } from "@/lib/ui/typography";
 import { cn } from "@/lib/utils";
@@ -85,7 +86,9 @@ export function PlanningCtaBanner({
                 </Button>
               ) : null}
             </>
-          ) : null}
+          ) : (
+            <StartQuotingButton projectId={projectId} />
+          )}
           {error ? (
             <p className="text-sm text-destructive" role="alert">
               {error}

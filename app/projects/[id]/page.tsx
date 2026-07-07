@@ -6,6 +6,7 @@ import { ErrorBanner } from "@/components/layout/error-banner";
 import { ClientHeader } from "@/components/projects/client-header";
 import { DiscoveryCtaBanner } from "@/components/projects/discovery-cta-banner";
 import { PlanningCtaBanner } from "@/components/projects/planning-cta-banner";
+import { QuotePanel } from "@/components/projects/quote-panel";
 import { ProjectDetailActions } from "@/components/projects/project-detail-actions";
 import { ProjectDetailTabs } from "@/components/projects/project-detail-tabs";
 import { StatusBadge } from "@/components/projects/status-badge";
@@ -21,7 +22,7 @@ import { formatProjectDeadline } from "@/lib/format/deadline";
 import { tr } from "@/lib/i18n/tr";
 import { typography } from "@/lib/ui/typography";
 import type { MaterialItem } from "@/lib/types/database";
-import { isDiscoveryPhase, isPlanApproved, isPlanningPhase } from "@/lib/types/project-spec";
+import { isDiscoveryPhase, isPlanApproved, isPlanningPhase, isQuoteDraft, isQuoteSent, isQuotingPhase, parseProjectSpec } from "@/lib/types/project-spec";
 import { cn } from "@/lib/utils";
 
 type ProjectDetailPageProps = {
@@ -100,7 +101,11 @@ export default async function ProjectDetailPage({
 
   const showDiscoveryCta = isDiscoveryPhase(project.spec, project.status);
   const showPlanningCta = isPlanningPhase(project.spec, project.status);
+  const showQuotePanel = isQuotingPhase(project.spec, project.status);
   const planApproved = isPlanApproved(project.spec, project.status);
+  const quoteDraft = isQuoteDraft(project.spec, project.status);
+  const quoteSent = isQuoteSent(project.spec, project.status);
+  const parsedSpec = parseProjectSpec(project.spec, project.status);
   const defaultTab = tab === "info" ? "info" : "work";
 
   return (
@@ -144,6 +149,17 @@ export default async function ProjectDetailPage({
           projectId={project.id}
           componentCount={project.project_items.length}
           planApproved={planApproved}
+        />
+      ) : null}
+
+      {showQuotePanel ? (
+        <QuotePanel
+          projectId={project.id}
+          lines={parsedSpec.quote.lines}
+          notes={parsedSpec.quote.notes}
+          estimatedDeadline={parsedSpec.estimated_deadline}
+          readOnly={quoteSent && !quoteDraft}
+          quoteSent={quoteSent}
         />
       ) : null}
 

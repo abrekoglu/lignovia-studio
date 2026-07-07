@@ -230,3 +230,75 @@ export async function updateProjectSpec(
 
   return { data: data as Project, error: null };
 }
+
+export async function finalizeQuote(
+  id: string,
+  input: {
+    quoted_price: number;
+    estimated_deadline: string | null;
+    estimated_price: number;
+    quote: ProjectSpec["quote"];
+  }
+): Promise<{
+  data: Project | null;
+  error: string | null;
+}> {
+  const supabase = await createClient();
+
+  const { data: existing, error: fetchError } = await supabase
+    .from("projects")
+    .select("spec")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (fetchError) {
+    return { data: null, error: fetchError.message };
+  }
+
+  if (!existing) {
+    return { data: null, error: "Proje bulunamadı." };
+  }
+
+  const currentSpec =
+    existing.spec && typeof existing.spec === "object" && !Array.isArray(existing.spec)
+      ? (existing.spec as Record<string, unknown>)
+      : {};
+
+  const currentQuote =
+    currentSpec.quote &&
+    typeof currentSpec.quote === "object" &&
+    !Array.isArray(currentSpec.quote)
+      ? (currentSpec.quote as Record<string, unknown>)
+      : {};
+
+  const mergedSpec: Record<string, unknown> = {
+    ...DEFAULT_PROJECT_SPEC,
+    ...currentSpec,
+    phase: "quoting",
+    estimated_deadline: input.estimated_deadline,
+    estimated_price: input.estimated_price,
+    quote: {
+      ...DEFAULT_PROJECT_SPEC.quote,
+      ...currentQuote,
+      ...input.quote,
+      approved_at: new Date().toISOString(),
+    },
+  };
+
+  const { data, error } = await supabase
+    .from("projects")
+    .update({
+      status: "quoted",
+      quoted_price: input.quoted_price,
+      spec: mergedSpec,
+    })
+    .eq("id", id)
+    .select("*")
+    .single();
+
+  if (error) {
+    return { data: null, error: error.message };
+  }
+
+  return { data: data as Project, error: null };
+}
