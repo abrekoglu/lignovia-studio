@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell, Calendar, FolderKanban, LayoutDashboard } from "lucide-react";
+import { Bell, Calendar, FolderKanban, LayoutDashboard, ListOrdered } from "lucide-react";
 
 import { tr } from "@/lib/i18n/tr";
 import { typography } from "@/lib/ui/typography";
@@ -14,6 +14,12 @@ const navItems = [
     label: tr.dashboard,
     icon: LayoutDashboard,
     isActive: (pathname: string) => pathname === "/",
+  },
+  {
+    href: "/queue",
+    label: tr.queue,
+    icon: ListOrdered,
+    isActive: (pathname: string) => pathname === "/queue",
   },
   {
     href: "/projects",

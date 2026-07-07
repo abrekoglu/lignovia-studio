@@ -48,11 +48,19 @@ export default async function Home() {
         <ErrorBanner message={`${tr.dashboardLoadError}: ${loadError}`} />
       ) : (
         <div className="space-y-8">
-          <DashboardSection title={tr.todayWorkshopQueue}>
+          <DashboardSection
+            title={tr.todayWorkshopQueue}
+            viewAllHref="/queue"
+            viewAllLabel={tr.todayViewQueue}
+          >
             <TodayWorkshopList steps={workshopResult.data ?? []} />
           </DashboardSection>
 
-          <DashboardSection title={tr.todayExternalPending}>
+          <DashboardSection
+            title={tr.todayExternalPending}
+            viewAllHref="/queue"
+            viewAllLabel={tr.todayViewQueue}
+          >
             <TodayExternalList steps={externalResult.data ?? []} />
           </DashboardSection>
 
