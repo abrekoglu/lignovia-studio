@@ -1,5 +1,10 @@
-import Link from "next/link";
+"use client";
 
+import { Check } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+
+import { markReminderDoneAction } from "@/lib/actions/reminders";
 import { ReminderTypeBadge } from "@/components/reminders/reminder-type-badge";
 import { Button } from "@/components/ui/button";
 import { DataRow } from "@/lib/ui/data-row";
@@ -10,10 +15,13 @@ import { listSurface, listSurfaceDivider } from "@/lib/ui/surface-styles";
 import { typography } from "@/lib/ui/typography";
 import type { Reminder, ReminderWithProject } from "@/lib/types/database";
 import { cn } from "@/lib/utils";
+import Link from "next/link";
 
 type ReminderListProps = {
   reminders: Reminder[] | ReminderWithProject[];
   showProject?: boolean;
+  showComplete?: boolean;
+  emptyMessage?: string;
   onEdit?: (reminder: Reminder) => void;
   onDelete?: (reminder: Reminder) => void;
 };
@@ -38,9 +46,54 @@ function getReminderProjectHref(
   return null;
 }
 
+type ReminderCompleteButtonProps = {
+  reminder: Reminder | ReminderWithProject;
+};
+
+function ReminderCompleteButton({ reminder }: ReminderCompleteButtonProps) {
+  const router = useRouter();
+  const [pending, setPending] = useState(false);
+
+  async function handleComplete() {
+    if (reminder.is_done || pending) {
+      return;
+    }
+
+    setPending(true);
+    const result = await markReminderDoneAction(
+      reminder.id,
+      reminder.project_id
+    );
+    setPending(false);
+
+    if (!result.error) {
+      router.refresh();
+    }
+  }
+
+  if (reminder.is_done) {
+    return null;
+  }
+
+  return (
+    <Button
+      type="button"
+      variant="outline"
+      size="icon-sm"
+      aria-label={tr.reminderMarkDone}
+      title={tr.reminderMarkDone}
+      disabled={pending}
+      onClick={() => void handleComplete()}
+    >
+      <Check className="size-4" />
+    </Button>
+  );
+}
+
 type ReminderRowProps = {
   reminder: Reminder | ReminderWithProject;
   showProject: boolean;
+  showComplete: boolean;
   hasActions: boolean;
   onEdit?: (reminder: Reminder) => void;
   onDelete?: (reminder: Reminder) => void;
@@ -49,13 +102,14 @@ type ReminderRowProps = {
 function ReminderRow({
   reminder,
   showProject,
+  showComplete,
   hasActions,
   onEdit,
   onDelete,
 }: ReminderRowProps) {
   const overdue = isReminderOverdue(reminder.due_date, reminder.is_done);
   const projectHref = getReminderProjectHref(reminder);
-  const rowHref = !hasActions ? projectHref : null;
+  const rowHref = !hasActions && !showComplete ? projectHref : null;
 
   const content = (
     <div className="space-y-2">
@@ -104,8 +158,9 @@ function ReminderRow({
     </div>
   );
 
-  const trailing = hasActions ? (
+  const trailing = showComplete || hasActions ? (
     <>
+      {showComplete ? <ReminderCompleteButton reminder={reminder} /> : null}
       {onEdit ? (
         <Button
           type="button"
@@ -144,13 +199,15 @@ function ReminderRow({
 export function ReminderList({
   reminders,
   showProject = false,
+  showComplete = false,
+  emptyMessage = tr.remindersEmpty,
   onEdit,
   onDelete,
 }: ReminderListProps) {
   const hasActions = Boolean(onEdit || onDelete);
 
   if (reminders.length === 0 && !hasActions) {
-    return <EmptyState compact>{tr.remindersEmpty}</EmptyState>;
+    return <EmptyState compact>{emptyMessage}</EmptyState>;
   }
 
   if (reminders.length === 0) {
@@ -164,6 +221,7 @@ export function ReminderList({
           key={reminder.id}
           reminder={reminder}
           showProject={showProject}
+          showComplete={showComplete}
           hasActions={hasActions}
           onEdit={onEdit}
           onDelete={onDelete}

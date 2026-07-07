@@ -17,13 +17,18 @@ export type ProjectWriteInput = {
   quoted_price: number | null;
 };
 
-export async function listProjects(): Promise<{
+export type ProjectListFilters = {
+  status?: ProjectStatus;
+  clientId?: string;
+};
+
+export async function listProjects(filters?: ProjectListFilters): Promise<{
   data: ProjectWithClient[] | null;
   error: string | null;
 }> {
   const supabase = await createClient();
 
-  const { data, error } = await supabase
+  let query = supabase
     .from("projects")
     .select(
       `
@@ -32,6 +37,16 @@ export async function listProjects(): Promise<{
     `
     )
     .order("updated_at", { ascending: false });
+
+  if (filters?.status) {
+    query = query.eq("status", filters.status);
+  }
+
+  if (filters?.clientId) {
+    query = query.eq("client_id", filters.clientId);
+  }
+
+  const { data, error } = await query;
 
   if (error) {
     return { data: null, error: error.message };

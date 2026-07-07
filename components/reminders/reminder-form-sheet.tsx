@@ -7,6 +7,7 @@ import { saveReminderAction } from "@/lib/actions/reminders";
 import { tr } from "@/lib/i18n/tr";
 import {
   REMINDER_TYPES,
+  type Project,
   type Reminder,
   type ReminderType,
 } from "@/lib/types/database";
@@ -31,23 +32,26 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 
 type ReminderFormSheetProps = {
-  projectId: string;
+  projectId?: string;
   projectItemId: string | null;
+  projects?: Pick<Project, "id" | "title">[];
   reminder?: Reminder;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
 };
 
 type ReminderFormBodyProps = {
-  projectId: string;
+  projectId?: string;
   projectItemId: string | null;
+  projects?: Pick<Project, "id" | "title">[];
   reminder?: Reminder;
   onClose: () => void;
 };
 
 function ReminderFormBody({
-  projectId,
+  projectId: initialProjectId,
   projectItemId,
+  projects,
   reminder,
   onClose,
 }: ReminderFormBodyProps) {
@@ -58,16 +62,30 @@ function ReminderFormBody({
   const [reminderType, setReminderType] = useState<ReminderType>(
     reminder?.reminder_type ?? "other"
   );
+  const [selectedProjectId, setSelectedProjectId] = useState(
+    initialProjectId ?? reminder?.project_id ?? projects?.[0]?.id ?? ""
+  );
+
+  const showProjectSelect = !isEdit && Boolean(projects?.length);
+  const resolvedProjectId = isEdit
+    ? (reminder?.project_id ?? initialProjectId)
+    : selectedProjectId;
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setPending(true);
     setError(null);
 
+    if (!resolvedProjectId) {
+      setPending(false);
+      setError(tr.reminderProjectRequired);
+      return;
+    }
+
     const formData = new FormData(event.currentTarget);
 
     const result = await saveReminderAction(
-      projectId,
+      resolvedProjectId,
       projectItemId,
       reminder?.id ?? null,
       {
@@ -97,6 +115,30 @@ function ReminderFormBody({
         onSubmit={handleSubmit}
         className="flex flex-col gap-4 px-4"
       >
+        {showProjectSelect ? (
+          <div className="space-y-2">
+            <Label htmlFor="reminder-project">{tr.reminderProject}</Label>
+            <Select
+              value={selectedProjectId}
+              onValueChange={(value) => {
+                if (value) setSelectedProjectId(value);
+              }}
+              disabled={pending}
+            >
+              <SelectTrigger id="reminder-project" className="w-full">
+                <SelectValue placeholder={tr.reminderProjectPlaceholder} />
+              </SelectTrigger>
+              <SelectContent>
+                {projects!.map((project) => (
+                  <SelectItem key={project.id} value={project.id}>
+                    {project.title}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        ) : null}
+
         <div className="space-y-2">
           <Label htmlFor="reminder-title">{tr.reminderTitle}</Label>
           <Input
@@ -191,6 +233,7 @@ function ReminderFormBody({
 export function ReminderFormSheet({
   projectId,
   projectItemId,
+  projects,
   reminder,
   open,
   onOpenChange,
@@ -226,6 +269,7 @@ export function ReminderFormSheet({
             key={formKey}
             projectId={projectId}
             projectItemId={projectItemId}
+            projects={projects}
             reminder={reminder}
             onClose={() => setSheetOpen(false)}
           />

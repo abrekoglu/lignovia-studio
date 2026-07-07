@@ -176,6 +176,26 @@ export async function updateReminder(
   return { data: data as Reminder, error: null };
 }
 
+export async function markReminderDone(id: string): Promise<{
+  data: Reminder | null;
+  error: string | null;
+}> {
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from("reminders")
+    .update({ is_done: true })
+    .eq("id", id)
+    .select("*")
+    .single();
+
+  if (error) {
+    return { data: null, error: error.message };
+  }
+
+  return { data: data as Reminder, error: null };
+}
+
 export async function deleteReminder(id: string): Promise<{ error: string | null }> {
   const supabase = await createClient();
 

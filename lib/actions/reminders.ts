@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import {
   createReminder,
   deleteReminder,
+  markReminderDone,
   updateReminder,
   type ReminderWriteInput,
 } from "@/lib/db/reminders";
@@ -41,9 +42,12 @@ function parseReminderInput(raw: ReminderWriteInput): {
   };
 }
 
-function revalidateReminderPaths(projectId: string) {
-  revalidatePath(`/projects/${projectId}`);
+function revalidateReminderPaths(projectId: string | null) {
+  revalidatePath("/");
   revalidatePath("/reminders");
+  if (projectId) {
+    revalidatePath(`/projects/${projectId}`);
+  }
 }
 
 export async function saveReminderAction(
@@ -87,4 +91,23 @@ export async function deleteReminderAction(
   revalidateReminderPaths(projectId);
 
   return { error: null, projectId };
+}
+
+export async function markReminderDoneAction(
+  reminderId: string,
+  projectId: string | null
+): Promise<ReminderActionResult> {
+  const result = await markReminderDone(reminderId);
+
+  if (result.error || !result.data) {
+    return { error: result.error ?? "Hatırlatma güncellenemedi." };
+  }
+
+  revalidateReminderPaths(projectId ?? result.data.project_id);
+
+  return {
+    error: null,
+    reminderId: result.data.id,
+    projectId: result.data.project_id ?? projectId ?? undefined,
+  };
 }
