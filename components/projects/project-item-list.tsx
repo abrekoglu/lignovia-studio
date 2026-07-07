@@ -27,6 +27,12 @@ type ProjectItemListProps = {
   materialItemsByItemId?: Record<string, MaterialItem[]>;
   onEdit?: (item: ProjectItem) => void;
   onDelete?: (item: ProjectItem) => void;
+  onCreateStep?: (itemId: string) => void;
+  onEditStep?: (step: ProductionStep) => void;
+  onDeleteStep?: (step: ProductionStep) => void;
+  onCreateExternalStep?: (itemId: string) => void;
+  onEditExternalStep?: (step: ExternalStep) => void;
+  onDeleteExternalStep?: (step: ExternalStep) => void;
 };
 
 export function ProjectItemList({
@@ -36,6 +42,12 @@ export function ProjectItemList({
   materialItemsByItemId,
   onEdit,
   onDelete,
+  onCreateStep,
+  onEditStep,
+  onDeleteStep,
+  onCreateExternalStep,
+  onEditExternalStep,
+  onDeleteExternalStep,
 }: ProjectItemListProps) {
   if (items.length === 0) {
     return (
@@ -62,8 +74,15 @@ export function ProjectItemList({
         const steps = stepsByItemId?.[item.id] ?? [];
         const externalSteps = externalStepsByItemId?.[item.id] ?? [];
         const materialItems = materialItemsByItemId?.[item.id] ?? [];
+        const showProductionSteps =
+          Boolean(onCreateStep || onEditStep || onDeleteStep) || steps.length > 0;
+        const showExternalSteps =
+          Boolean(onCreateExternalStep || onEditExternalStep || onDeleteExternalStep) ||
+          externalSteps.length > 0;
         const hasSubLists =
-          steps.length > 0 || externalSteps.length > 0 || materialItems.length > 0;
+          showProductionSteps ||
+          showExternalSteps ||
+          materialItems.length > 0;
 
         return (
           <AccordionItem key={item.id} value={item.id} className="px-4">
@@ -113,9 +132,27 @@ export function ProjectItemList({
             <AccordionContent>
               {hasSubLists ? (
                 <div className="space-y-3 border-t pt-3">
-                  {steps.length > 0 ? <ProductionStepList steps={steps} /> : null}
-                  {externalSteps.length > 0 ? (
-                    <ExternalStepList steps={externalSteps} />
+                  {showProductionSteps ? (
+                    <ProductionStepList
+                      steps={steps}
+                      onCreate={
+                        onCreateStep ? () => onCreateStep(item.id) : undefined
+                      }
+                      onEdit={onEditStep}
+                      onDelete={onDeleteStep}
+                    />
+                  ) : null}
+                  {showExternalSteps ? (
+                    <ExternalStepList
+                      steps={externalSteps}
+                      onCreate={
+                        onCreateExternalStep
+                          ? () => onCreateExternalStep(item.id)
+                          : undefined
+                      }
+                      onEdit={onEditExternalStep}
+                      onDelete={onDeleteExternalStep}
+                    />
                   ) : null}
                   {materialItems.length > 0 ? (
                     <MaterialItemList items={materialItems} compact />

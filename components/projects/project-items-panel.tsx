@@ -2,6 +2,10 @@
 
 import { useState } from "react";
 
+import { ExternalStepDeleteDialog } from "@/components/projects/external-step-delete-dialog";
+import { ExternalStepFormSheet } from "@/components/projects/external-step-form-sheet";
+import { ProductionStepDeleteDialog } from "@/components/projects/production-step-delete-dialog";
+import { ProductionStepFormSheet } from "@/components/projects/production-step-form-sheet";
 import { ProjectItemDeleteDialog } from "@/components/projects/project-item-delete-dialog";
 import { ProjectItemFormSheet } from "@/components/projects/project-item-form-sheet";
 import { ProjectItemList } from "@/components/projects/project-item-list";
@@ -41,6 +45,24 @@ export function ProjectItemsPanel({
   const [editingItem, setEditingItem] = useState<ProjectItem | undefined>();
   const [deletingItem, setDeletingItem] = useState<ProjectItem | undefined>();
 
+  const [stepFormOpen, setStepFormOpen] = useState(false);
+  const [stepDeleteOpen, setStepDeleteOpen] = useState(false);
+  const [editingStep, setEditingStep] = useState<ProductionStep | undefined>();
+  const [deletingStep, setDeletingStep] = useState<ProductionStep | undefined>();
+  const [stepProjectItemId, setStepProjectItemId] = useState<string | undefined>();
+
+  const [externalStepFormOpen, setExternalStepFormOpen] = useState(false);
+  const [externalStepDeleteOpen, setExternalStepDeleteOpen] = useState(false);
+  const [editingExternalStep, setEditingExternalStep] = useState<
+    ExternalStep | undefined
+  >();
+  const [deletingExternalStep, setDeletingExternalStep] = useState<
+    ExternalStep | undefined
+  >();
+  const [externalStepProjectItemId, setExternalStepProjectItemId] = useState<
+    string | undefined
+  >();
+
   function openCreate() {
     setEditingItem(undefined);
     setFormOpen(true);
@@ -70,6 +92,70 @@ export function ProjectItemsPanel({
     }
   }
 
+  function openCreateStep(projectItemId: string) {
+    setEditingStep(undefined);
+    setStepProjectItemId(projectItemId);
+    setStepFormOpen(true);
+  }
+
+  function openEditStep(step: ProductionStep) {
+    setEditingStep(step);
+    setStepProjectItemId(step.project_item_id ?? undefined);
+    setStepFormOpen(true);
+  }
+
+  function openDeleteStep(step: ProductionStep) {
+    setDeletingStep(step);
+    setStepDeleteOpen(true);
+  }
+
+  function handleStepFormOpenChange(nextOpen: boolean) {
+    setStepFormOpen(nextOpen);
+    if (!nextOpen) {
+      setEditingStep(undefined);
+      setStepProjectItemId(undefined);
+    }
+  }
+
+  function handleStepDeleteOpenChange(nextOpen: boolean) {
+    setStepDeleteOpen(nextOpen);
+    if (!nextOpen) {
+      setDeletingStep(undefined);
+    }
+  }
+
+  function openCreateExternalStep(projectItemId: string) {
+    setEditingExternalStep(undefined);
+    setExternalStepProjectItemId(projectItemId);
+    setExternalStepFormOpen(true);
+  }
+
+  function openEditExternalStep(step: ExternalStep) {
+    setEditingExternalStep(step);
+    setExternalStepProjectItemId(step.project_item_id ?? undefined);
+    setExternalStepFormOpen(true);
+  }
+
+  function openDeleteExternalStep(step: ExternalStep) {
+    setDeletingExternalStep(step);
+    setExternalStepDeleteOpen(true);
+  }
+
+  function handleExternalStepFormOpenChange(nextOpen: boolean) {
+    setExternalStepFormOpen(nextOpen);
+    if (!nextOpen) {
+      setEditingExternalStep(undefined);
+      setExternalStepProjectItemId(undefined);
+    }
+  }
+
+  function handleExternalStepDeleteOpenChange(nextOpen: boolean) {
+    setExternalStepDeleteOpen(nextOpen);
+    if (!nextOpen) {
+      setDeletingExternalStep(undefined);
+    }
+  }
+
   return (
     <>
       <Card>
@@ -88,6 +174,12 @@ export function ProjectItemsPanel({
             materialItemsByItemId={materialItemsByItemId}
             onEdit={openEdit}
             onDelete={openDelete}
+            onCreateStep={openCreateStep}
+            onEditStep={openEditStep}
+            onDeleteStep={openDeleteStep}
+            onCreateExternalStep={openCreateExternalStep}
+            onEditExternalStep={openEditExternalStep}
+            onDeleteExternalStep={openDeleteExternalStep}
           />
         </CardContent>
       </Card>
@@ -106,6 +198,45 @@ export function ProjectItemsPanel({
           itemName={deletingItem.name}
           open={deleteOpen}
           onOpenChange={handleDeleteOpenChange}
+        />
+      ) : null}
+
+      {stepProjectItemId ? (
+        <ProductionStepFormSheet
+          projectId={projectId}
+          projectItemId={stepProjectItemId}
+          step={editingStep}
+          open={stepFormOpen}
+          onOpenChange={handleStepFormOpenChange}
+        />
+      ) : null}
+
+      {deletingStep ? (
+        <ProductionStepDeleteDialog
+          projectId={projectId}
+          stepId={deletingStep.id}
+          stepName={deletingStep.name}
+          open={stepDeleteOpen}
+          onOpenChange={handleStepDeleteOpenChange}
+        />
+      ) : null}
+
+      {externalStepProjectItemId ? (
+        <ExternalStepFormSheet
+          projectId={projectId}
+          projectItemId={externalStepProjectItemId}
+          step={editingExternalStep}
+          open={externalStepFormOpen}
+          onOpenChange={handleExternalStepFormOpenChange}
+        />
+      ) : null}
+
+      {deletingExternalStep ? (
+        <ExternalStepDeleteDialog
+          projectId={projectId}
+          step={deletingExternalStep}
+          open={externalStepDeleteOpen}
+          onOpenChange={handleExternalStepDeleteOpenChange}
         />
       ) : null}
     </>
