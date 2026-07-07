@@ -11,9 +11,9 @@ const turkishMap: Record<string, string> = {
   Ş: "S",
   ü: "u",
   Ü: "U",
-  ₺: "TL",
+  "\u20BA": "TL",
 };
 
 export function pdfSafeText(text: string): string {
-  return text.replace(/[çÇğĞıİöÖşŞüÜ₺]/g, (char) => turkishMap[char] ?? char);
+  return text.replace(/[çÇğĞıİöÖşŞüÜ\u20BA]/g, (char) => turkishMap[char] ?? char);
 }

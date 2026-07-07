@@ -11,7 +11,14 @@ import { parseProjectSpec } from "@/lib/types/project-spec";
 const margin = 50;
 const lineHeight = 16;
 
-function   drawText(page, text: string, x: number, y: number, size: number, font: Awaited<ReturnType<PDFDocument["embedFont"]>>, color = rgb(0.1, 0.1, 0.1)
+function drawText(
+  page: ReturnType<PDFDocument["addPage"]>,
+  text: string,
+  x: number,
+  y: number,
+  size: number,
+  font: Awaited<ReturnType<PDFDocument["embedFont"]>>,
+  color = rgb(0.1, 0.1, 0.1)
 ) {
   page.drawText(pdfSafeText(text), { x, y, size, font, color });
 }
