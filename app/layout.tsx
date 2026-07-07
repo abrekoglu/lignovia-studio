@@ -19,7 +19,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="tr" className={`${inter.variable} h-full`}>
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className={`${inter.className} min-h-full flex flex-col antialiased`}>
+        {children}
+      </body>
     </html>
   );
 }

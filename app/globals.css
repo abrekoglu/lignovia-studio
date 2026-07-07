@@ -48,6 +48,31 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply bg-background text-sm text-foreground antialiased;
+  }
+  h1 {
+    @apply text-xl font-semibold tracking-tight;
+  }
+  h2 {
+    @apply text-base font-medium;
+  }
+  h3 {
+    @apply text-sm font-medium;
+  }
+  a:not([data-slot="button"]) {
+    @apply text-primary underline-offset-4 transition-colors hover:text-primary/80;
+  }
+}
+
+/* Warm tokens last — overrides shadcn neutral defaults in compiled CSS order */
 :root {
   --background: oklch(0.985 0.004 85);
   --foreground: oklch(0.28 0.015 55);
@@ -115,28 +140,4 @@
   --sidebar-accent-foreground: oklch(0.93 0.008 85);
   --sidebar-border: oklch(0.93 0.008 85 / 12%);
   --sidebar-ring: oklch(0.55 0.025 60);
-}
-
-@layer base {
-  * {
-    @apply border-border outline-ring/50;
-  }
-  html {
-    @apply font-sans;
-  }
-  body {
-    @apply bg-background text-sm text-foreground antialiased;
-  }
-  h1 {
-    @apply text-xl font-semibold tracking-tight;
-  }
-  h2 {
-    @apply text-base font-medium;
-  }
-  h3 {
-    @apply text-sm font-medium;
-  }
-  a:not([data-slot="button"]) {
-    @apply text-primary underline-offset-4 transition-colors hover:text-primary/80;
-  }
 }
