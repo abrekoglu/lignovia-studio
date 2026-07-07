@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { deleteMaterialItemAction } from "@/lib/actions/material-items";
+import { formatQuantity } from "@/lib/format/quantity";
 import { tr } from "@/lib/i18n/tr";
 import type { MaterialItem } from "@/lib/types/database";
 import { Button } from "@/components/ui/button";
@@ -22,14 +23,6 @@ type MaterialItemDeleteDialogProps = {
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
 };
-
-function formatQuantity(quantity: number): string {
-  if (Number.isInteger(quantity)) {
-    return String(quantity);
-  }
-
-  return quantity.toLocaleString("tr-TR", { maximumFractionDigits: 3 });
-}
 
 function materialItemLabel(item: MaterialItem): string {
   return `${item.name} (${formatQuantity(item.quantity)} ${item.unit})`;

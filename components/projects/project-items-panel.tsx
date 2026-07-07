@@ -214,6 +214,7 @@ export function ProjectItemsPanel({
         </CardHeader>
         <CardContent>
           <ProjectItemList
+            projectId={projectId}
             items={items}
             stepsByItemId={stepsByItemId}
             externalStepsByItemId={externalStepsByItemId}

@@ -22,7 +22,7 @@ function parseProjectItemInput(raw: ProjectItemWriteInput): {
 } {
   const name = raw.name.trim();
   if (!name) {
-    return { input: null, error: "Parça adı gerekli." };
+    return { input: null, error: "Bileşen adı gerekli." };
   }
 
   if (!PROJECT_STATUSES.includes(raw.status)) {
@@ -54,7 +54,7 @@ export async function saveProjectItemAction(
     : await createProjectItem(projectId, parsed.input);
 
   if (result.error || !result.data) {
-    return { error: result.error ?? "Parça kaydedilemedi." };
+    return { error: result.error ?? "Bileşen kaydedilemedi." };
   }
 
   revalidatePath(`/projects/${projectId}`);

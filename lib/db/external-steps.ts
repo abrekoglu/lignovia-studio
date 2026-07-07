@@ -104,6 +104,29 @@ export async function updateExternalStep(
   return { data: data as ExternalStep, error: null };
 }
 
+export async function updateExternalStepStatus(
+  id: string,
+  status: ExternalStepStatus
+): Promise<{
+  data: ExternalStep | null;
+  error: string | null;
+}> {
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from("external_steps")
+    .update({ status })
+    .eq("id", id)
+    .select("*")
+    .single();
+
+  if (error) {
+    return { data: null, error: error.message };
+  }
+
+  return { data: data as ExternalStep, error: null };
+}
+
 export async function deleteExternalStep(id: string): Promise<{ error: string | null }> {
   const supabase = await createClient();
 

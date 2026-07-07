@@ -97,6 +97,29 @@ export async function updateProductionStep(
   return { data: data as ProductionStep, error: null };
 }
 
+export async function updateProductionStepStatus(
+  id: string,
+  status: StepStatus
+): Promise<{
+  data: ProductionStep | null;
+  error: string | null;
+}> {
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from("production_steps")
+    .update({ status })
+    .eq("id", id)
+    .select("*")
+    .single();
+
+  if (error) {
+    return { data: null, error: error.message };
+  }
+
+  return { data: data as ProductionStep, error: null };
+}
+
 export async function deleteProductionStep(id: string): Promise<{ error: string | null }> {
   const supabase = await createClient();
 

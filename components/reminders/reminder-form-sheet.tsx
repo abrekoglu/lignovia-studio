@@ -38,38 +38,26 @@ type ReminderFormSheetProps = {
   onOpenChange?: (open: boolean) => void;
 };
 
-export function ReminderFormSheet({
+type ReminderFormBodyProps = {
+  projectId: string;
+  projectItemId: string | null;
+  reminder?: Reminder;
+  onClose: () => void;
+};
+
+function ReminderFormBody({
   projectId,
   projectItemId,
   reminder,
-  open,
-  onOpenChange,
-}: ReminderFormSheetProps) {
+  onClose,
+}: ReminderFormBodyProps) {
   const router = useRouter();
   const isEdit = Boolean(reminder);
-  const [internalOpen, setInternalOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [reminderType, setReminderType] = useState<ReminderType>(
     reminder?.reminder_type ?? "other"
   );
-
-  const isControlled = open !== undefined;
-  const sheetOpen = isControlled ? open : internalOpen;
-
-  function setSheetOpen(nextOpen: boolean) {
-    if (!isControlled) {
-      setInternalOpen(nextOpen);
-    }
-    onOpenChange?.(nextOpen);
-    if (!nextOpen) {
-      setError(null);
-    } else if (reminder) {
-      setReminderType(reminder.reminder_type);
-    } else {
-      setReminderType("other");
-    }
-  }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -98,8 +86,127 @@ export function ReminderFormSheet({
       return;
     }
 
-    setSheetOpen(false);
+    onClose();
     router.refresh();
+  }
+
+  return (
+    <>
+      <form
+        id="reminder-form"
+        onSubmit={handleSubmit}
+        className="flex flex-col gap-4 px-4"
+      >
+        <div className="space-y-2">
+          <Label htmlFor="reminder-title">{tr.reminderTitle}</Label>
+          <Input
+            id="reminder-title"
+            name="title"
+            required
+            defaultValue={reminder?.title ?? ""}
+            disabled={pending}
+          />
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="reminder-type">{tr.reminderTypeLabel}</Label>
+          <Select
+            value={reminderType}
+            onValueChange={(value) => setReminderType(value as ReminderType)}
+            disabled={pending}
+          >
+            <SelectTrigger id="reminder-type" className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {REMINDER_TYPES.map((type) => (
+                <SelectItem key={type} value={type}>
+                  {tr.reminderType[type]}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="reminder-due-date">{tr.reminderDueDate}</Label>
+          <Input
+            id="reminder-due-date"
+            name="due_date"
+            type="date"
+            defaultValue={reminder?.due_date ?? ""}
+            disabled={pending}
+          />
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="reminder-description">{tr.reminderDescription}</Label>
+          <Textarea
+            id="reminder-description"
+            name="description"
+            rows={4}
+            defaultValue={reminder?.description ?? ""}
+            disabled={pending}
+          />
+        </div>
+
+        {isEdit ? (
+          <div className="flex items-center gap-2">
+            <input
+              id="reminder-is-done"
+              name="is_done"
+              type="checkbox"
+              defaultChecked={reminder?.is_done ?? false}
+              disabled={pending}
+              className="size-4 rounded border border-input"
+            />
+            <Label htmlFor="reminder-is-done">{tr.reminderIsDone}</Label>
+          </div>
+        ) : null}
+
+        {error ? (
+          <p className="text-sm text-destructive" role="alert">
+            {tr.reminderSaveError}: {error}
+          </p>
+        ) : null}
+      </form>
+
+      <SheetFooter className="flex-row justify-end gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          onClick={onClose}
+          disabled={pending}
+        >
+          {tr.projectCancel}
+        </Button>
+        <Button type="submit" form="reminder-form" disabled={pending}>
+          {pending ? tr.projectSaving : tr.projectSave}
+        </Button>
+      </SheetFooter>
+    </>
+  );
+}
+
+export function ReminderFormSheet({
+  projectId,
+  projectItemId,
+  reminder,
+  open,
+  onOpenChange,
+}: ReminderFormSheetProps) {
+  const isEdit = Boolean(reminder);
+  const [internalOpen, setInternalOpen] = useState(false);
+
+  const isControlled = open !== undefined;
+  const sheetOpen = isControlled ? open : internalOpen;
+  const formKey = reminder?.id ?? "new";
+
+  function setSheetOpen(nextOpen: boolean) {
+    if (!isControlled) {
+      setInternalOpen(nextOpen);
+    }
+    onOpenChange?.(nextOpen);
   }
 
   return (
@@ -114,98 +221,15 @@ export function ReminderFormSheet({
           </SheetDescription>
         </SheetHeader>
 
-        <form
-          id="reminder-form"
-          onSubmit={handleSubmit}
-          className="flex flex-col gap-4 px-4"
-        >
-          <div className="space-y-2">
-            <Label htmlFor="reminder-title">{tr.reminderTitle}</Label>
-            <Input
-              id="reminder-title"
-              name="title"
-              required
-              defaultValue={reminder?.title ?? ""}
-              disabled={pending}
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="reminder-type">{tr.reminderTypeLabel}</Label>
-            <Select
-              value={reminderType}
-              onValueChange={(value) => setReminderType(value as ReminderType)}
-              disabled={pending}
-            >
-              <SelectTrigger id="reminder-type" className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {REMINDER_TYPES.map((type) => (
-                  <SelectItem key={type} value={type}>
-                    {tr.reminderType[type]}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="reminder-due-date">{tr.reminderDueDate}</Label>
-            <Input
-              id="reminder-due-date"
-              name="due_date"
-              type="date"
-              defaultValue={reminder?.due_date ?? ""}
-              disabled={pending}
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="reminder-description">{tr.reminderDescription}</Label>
-            <Textarea
-              id="reminder-description"
-              name="description"
-              rows={4}
-              defaultValue={reminder?.description ?? ""}
-              disabled={pending}
-            />
-          </div>
-
-          {isEdit ? (
-            <div className="flex items-center gap-2">
-              <input
-                id="reminder-is-done"
-                name="is_done"
-                type="checkbox"
-                defaultChecked={reminder?.is_done ?? false}
-                disabled={pending}
-                className="size-4 rounded border border-input"
-              />
-              <Label htmlFor="reminder-is-done">{tr.reminderIsDone}</Label>
-            </div>
-          ) : null}
-
-          {error ? (
-            <p className="text-sm text-destructive" role="alert">
-              {tr.reminderSaveError}: {error}
-            </p>
-          ) : null}
-        </form>
-
-        <SheetFooter className="flex-row justify-end gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => setSheetOpen(false)}
-            disabled={pending}
-          >
-            {tr.projectCancel}
-          </Button>
-          <Button type="submit" form="reminder-form" disabled={pending}>
-            {pending ? tr.projectSaving : tr.projectSave}
-          </Button>
-        </SheetFooter>
+        {sheetOpen ? (
+          <ReminderFormBody
+            key={formKey}
+            projectId={projectId}
+            projectItemId={projectItemId}
+            reminder={reminder}
+            onClose={() => setSheetOpen(false)}
+          />
+        ) : null}
       </SheetContent>
     </Sheet>
   );

@@ -1,8 +1,17 @@
+"use client";
+
+import { useState } from "react";
+import { Check, Copy } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
+import { formatMaterialListText } from "@/lib/format/material-list";
+import { formatQuantity } from "@/lib/format/quantity";
 import { tr } from "@/lib/i18n/tr";
 import { typography } from "@/lib/ui/typography";
 import type { MaterialItem } from "@/lib/types/database";
 import { cn } from "@/lib/utils";
+
+import { RowActionsMenu } from "./row-actions-menu";
 
 type MaterialItemListProps = {
   items: MaterialItem[];
@@ -12,14 +21,6 @@ type MaterialItemListProps = {
   onDelete?: (item: MaterialItem) => void;
 };
 
-function formatQuantity(quantity: number): string {
-  if (Number.isInteger(quantity)) {
-    return String(quantity);
-  }
-
-  return quantity.toLocaleString("tr-TR", { maximumFractionDigits: 3 });
-}
-
 export function MaterialItemList({
   items,
   compact = false,
@@ -28,6 +29,21 @@ export function MaterialItemList({
   onDelete,
 }: MaterialItemListProps) {
   const hasActions = Boolean(onCreate || onEdit || onDelete);
+  const [copied, setCopied] = useState(false);
+
+  async function handleCopy() {
+    if (items.length === 0) {
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(formatMaterialListText(items));
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  }
 
   if (items.length === 0 && !hasActions) {
     return null;
@@ -35,18 +51,35 @@ export function MaterialItemList({
 
   return (
     <div className={compact ? "space-y-2 pt-1" : "space-y-2"}>
-      {compact || onCreate ? (
+      {compact || onCreate || items.length > 0 ? (
         <div className="flex items-center justify-between gap-2">
           {compact ? (
             <p className={typography.subsectionLabel}>{tr.materialItems}</p>
           ) : (
             <span />
           )}
-          {onCreate ? (
-            <Button type="button" variant="outline" size="sm" onClick={onCreate}>
-              {tr.materialItemCreate}
-            </Button>
-          ) : null}
+          <span className="flex shrink-0 items-center gap-1">
+            {items.length > 0 ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => void handleCopy()}
+              >
+                {copied ? (
+                  <Check className="size-3.5" />
+                ) : (
+                  <Copy className="size-3.5" />
+                )}
+                {copied ? tr.materialCopied : tr.materialCopy}
+              </Button>
+            ) : null}
+            {onCreate ? (
+              <Button type="button" variant="outline" size="sm" onClick={onCreate}>
+                {tr.materialItemCreate}
+              </Button>
+            ) : null}
+          </span>
         </div>
       ) : null}
 
@@ -73,14 +106,12 @@ export function MaterialItemList({
               }
             >
               <div className="min-w-0 space-y-0.5">
-                <p className={compact ? typography.emphasis : typography.emphasis}>
-                  {item.name}
-                </p>
+                <p className={typography.emphasis}>{item.name}</p>
                 {item.notes ? (
                   <p className={typography.caption}>{item.notes}</p>
                 ) : null}
               </div>
-              <span className="flex shrink-0 items-center gap-2 self-start">
+              <span className="flex shrink-0 items-center gap-1 self-start">
                 <p
                   className={cn(
                     typography.bodyMuted,
@@ -89,30 +120,12 @@ export function MaterialItemList({
                 >
                   {formatQuantity(item.quantity)} {item.unit}
                 </p>
-                {onEdit || onDelete ? (
-                  <span className="flex gap-1">
-                    {onEdit ? (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => onEdit(item)}
-                      >
-                        {tr.projectItemEdit}
-                      </Button>
-                    ) : null}
-                    {onDelete ? (
-                      <Button
-                        type="button"
-                        variant="destructive"
-                        size="sm"
-                        onClick={() => onDelete(item)}
-                      >
-                        {tr.projectDeleteAction}
-                      </Button>
-                    ) : null}
-                  </span>
-                ) : null}
+                <RowActionsMenu
+                  onEdit={onEdit ? () => onEdit(item) : undefined}
+                  onDelete={onDelete ? () => onDelete(item) : undefined}
+                  editLabel={tr.projectItemEdit}
+                  deleteLabel={tr.projectDeleteAction}
+                />
               </span>
             </li>
           ))}

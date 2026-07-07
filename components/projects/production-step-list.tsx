@@ -1,12 +1,16 @@
+"use client";
+
 import { Button } from "@/components/ui/button";
 import { tr } from "@/lib/i18n/tr";
 import { typography } from "@/lib/ui/typography";
 import type { ProductionStep } from "@/lib/types/database";
 import { cn } from "@/lib/utils";
 
-import { StepStatusBadge } from "./step-status-badge";
+import { RowActionsMenu } from "./row-actions-menu";
+import { StepStatusSelect } from "./step-status-select";
 
 type ProductionStepListProps = {
+  projectId: string;
   steps: ProductionStep[];
   onCreate?: () => void;
   onEdit?: (step: ProductionStep) => void;
@@ -14,6 +18,7 @@ type ProductionStepListProps = {
 };
 
 export function ProductionStepList({
+  projectId,
   steps,
   onCreate,
   onEdit,
@@ -56,32 +61,14 @@ export function ProductionStepList({
                   <p className={typography.caption}>{step.notes}</p>
                 ) : null}
               </div>
-              <span className="flex shrink-0 items-center gap-2 self-start">
-                <StepStatusBadge status={step.status} />
-                {onEdit || onDelete ? (
-                  <span className="flex gap-1">
-                    {onEdit ? (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => onEdit(step)}
-                      >
-                        {tr.projectItemEdit}
-                      </Button>
-                    ) : null}
-                    {onDelete ? (
-                      <Button
-                        type="button"
-                        variant="destructive"
-                        size="sm"
-                        onClick={() => onDelete(step)}
-                      >
-                        {tr.projectDeleteAction}
-                      </Button>
-                    ) : null}
-                  </span>
-                ) : null}
+              <span className="flex shrink-0 items-center gap-1 self-start">
+                <StepStatusSelect projectId={projectId} step={step} />
+                <RowActionsMenu
+                  onEdit={onEdit ? () => onEdit(step) : undefined}
+                  onDelete={onDelete ? () => onDelete(step) : undefined}
+                  editLabel={tr.projectItemEdit}
+                  deleteLabel={tr.projectDeleteAction}
+                />
               </span>
             </li>
           ))}

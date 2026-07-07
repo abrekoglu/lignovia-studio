@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import { AppShell } from "@/components/layout/app-shell";
 import { ErrorBanner } from "@/components/layout/error-banner";
+import { ClientHeader } from "@/components/projects/client-header";
 import { ProjectDetailActions } from "@/components/projects/project-detail-actions";
 import { ProjectDetailTabs } from "@/components/projects/project-detail-tabs";
 import { StatusBadge } from "@/components/projects/status-badge";
@@ -76,10 +77,6 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
   const externalStepsByItemId = groupStepsByItemId(externalSteps ?? []);
   const { projectLevel: projectMaterials, byItemId: materialItemsByItemId } =
     groupMaterialItems(materialItems ?? []);
-  const projectReminders = (reminders ?? []).filter(
-    (reminder) => !reminder.project_item_id
-  );
-
   const loadErrors = [
     stepsError && `${tr.productionStepsLoadError}: ${stepsError}`,
     externalStepsError && `${tr.externalStepsLoadError}: ${externalStepsError}`,
@@ -103,7 +100,7 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
               <h1 className={typography.pageTitle}>{project.title}</h1>
               <StatusBadge status={project.status} />
             </div>
-            <p className={typography.bodyMuted}>{project.client.name}</p>
+            <ClientHeader client={project.client} projectId={project.id} />
             <p className={typography.bodyMuted}>
               {tr.deadline}: {formatProjectDeadline(project.deadline, project.priority)}
             </p>
@@ -123,7 +120,7 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
       <ProjectDetailTabs
         projectId={project.id}
         description={project.description}
-        reminders={projectReminders}
+        reminders={reminders ?? []}
         remindersTotal={(reminders ?? []).length}
         projectMaterials={projectMaterials}
         materialItemsTotal={(materialItems ?? []).length}

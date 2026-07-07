@@ -1,18 +1,9 @@
 "use client";
 
-import { ProjectFieldNotesPanel } from "@/components/projects/project-field-notes-panel";
-import { ProjectItemsPanel } from "@/components/projects/project-items-panel";
-import { ProjectMaterialsPanel } from "@/components/projects/project-materials-panel";
-import { ProjectRemindersPanel } from "@/components/reminders/project-reminders-panel";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { ProjectInfoTab } from "@/components/projects/project-info-tab";
+import { ProjectWorkTab } from "@/components/projects/project-work-tab";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { tr } from "@/lib/i18n/tr";
-import { typography } from "@/lib/ui/typography";
 import type {
   ExternalStep,
   FieldNote,
@@ -21,7 +12,6 @@ import type {
   ProjectItem,
   Reminder,
 } from "@/lib/types/database";
-import { cn } from "@/lib/utils";
 
 type ProjectDetailTabsProps = {
   projectId: string;
@@ -51,52 +41,32 @@ export function ProjectDetailTabs({
   fieldNotes,
 }: ProjectDetailTabsProps) {
   return (
-    <Tabs defaultValue="general" className="gap-4">
-      <TabsList variant="line" className="grid w-full grid-cols-3">
-        <TabsTrigger value="general">{tr.projectDetailTabGeneral}</TabsTrigger>
-        <TabsTrigger value="parts">{tr.projectDetailTabParts}</TabsTrigger>
-        <TabsTrigger value="records">{tr.projectDetailTabRecords}</TabsTrigger>
+    <Tabs defaultValue="work" className="gap-4">
+      <TabsList variant="line" className="grid w-full grid-cols-2">
+        <TabsTrigger value="work">{tr.projectDetailTabWork}</TabsTrigger>
+        <TabsTrigger value="info">{tr.projectDetailTabInfo}</TabsTrigger>
       </TabsList>
 
-      <TabsContent value="general" className="space-y-4">
-        {description ? (
-          <Card>
-            <CardHeader>
-              <CardTitle>{tr.projectDescription}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className={cn("whitespace-pre-wrap", typography.bodyMuted)}>
-                {description}
-              </p>
-            </CardContent>
-          </Card>
-        ) : null}
-
-        <ProjectRemindersPanel
+      <TabsContent value="work">
+        <ProjectWorkTab
           projectId={projectId}
-          reminders={reminders}
-          remindersTotal={remindersTotal}
-        />
-
-        <ProjectMaterialsPanel
-          projectId={projectId}
-          items={projectMaterials}
-          materialItemsTotal={materialItemsTotal}
-        />
-      </TabsContent>
-
-      <TabsContent value="parts">
-        <ProjectItemsPanel
-          projectId={projectId}
-          items={projectItems}
+          projectItems={projectItems}
           stepsByItemId={stepsByItemId}
           externalStepsByItemId={externalStepsByItemId}
           materialItemsByItemId={materialItemsByItemId}
         />
       </TabsContent>
 
-      <TabsContent value="records">
-        <ProjectFieldNotesPanel projectId={projectId} notes={fieldNotes} />
+      <TabsContent value="info">
+        <ProjectInfoTab
+          projectId={projectId}
+          description={description}
+          reminders={reminders}
+          remindersTotal={remindersTotal}
+          projectMaterials={projectMaterials}
+          materialItemsTotal={materialItemsTotal}
+          fieldNotes={fieldNotes}
+        />
       </TabsContent>
     </Tabs>
   );

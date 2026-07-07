@@ -1,12 +1,16 @@
+"use client";
+
 import { Button } from "@/components/ui/button";
 import { tr } from "@/lib/i18n/tr";
 import { typography } from "@/lib/ui/typography";
 import type { ExternalStep } from "@/lib/types/database";
 import { cn } from "@/lib/utils";
 
-import { ExternalStepStatusBadge } from "./external-step-status-badge";
+import { ExternalStepStatusSelect } from "./external-step-status-select";
+import { RowActionsMenu } from "./row-actions-menu";
 
 type ExternalStepListProps = {
+  projectId: string;
   steps: ExternalStep[];
   onCreate?: () => void;
   onEdit?: (step: ExternalStep) => void;
@@ -14,6 +18,7 @@ type ExternalStepListProps = {
 };
 
 export function ExternalStepList({
+  projectId,
   steps,
   onCreate,
   onEdit,
@@ -61,32 +66,14 @@ export function ExternalStepList({
                   <p className={typography.caption}>{step.notes}</p>
                 ) : null}
               </div>
-              <span className="flex shrink-0 items-center gap-2 self-start">
-                <ExternalStepStatusBadge status={step.status} />
-                {onEdit || onDelete ? (
-                  <span className="flex gap-1">
-                    {onEdit ? (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => onEdit(step)}
-                      >
-                        {tr.projectItemEdit}
-                      </Button>
-                    ) : null}
-                    {onDelete ? (
-                      <Button
-                        type="button"
-                        variant="destructive"
-                        size="sm"
-                        onClick={() => onDelete(step)}
-                      >
-                        {tr.projectDeleteAction}
-                      </Button>
-                    ) : null}
-                  </span>
-                ) : null}
+              <span className="flex shrink-0 items-center gap-1 self-start">
+                <ExternalStepStatusSelect projectId={projectId} step={step} />
+                <RowActionsMenu
+                  onEdit={onEdit ? () => onEdit(step) : undefined}
+                  onDelete={onDelete ? () => onDelete(step) : undefined}
+                  editLabel={tr.projectItemEdit}
+                  deleteLabel={tr.projectDeleteAction}
+                />
               </span>
             </li>
           ))}

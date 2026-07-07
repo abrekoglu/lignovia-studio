@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { saveProjectAction } from "@/lib/actions/projects";
+import { ClientFormSheet } from "@/components/clients/client-form-sheet";
 import { tr } from "@/lib/i18n/tr";
 import type { Client, Project } from "@/lib/types/database";
 import {
@@ -57,6 +58,7 @@ export function ProjectFormSheet({
   const [priority, setPriority] = useState<ProjectPriority>(
     project?.priority ?? "normal"
   );
+  const [clientFormOpen, setClientFormOpen] = useState(false);
 
   const isControlled = open !== undefined;
   const sheetOpen = isControlled ? open : internalOpen;
@@ -111,7 +113,8 @@ export function ProjectFormSheet({
   }
 
   return (
-    <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
+    <>
+      <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
       <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md">
         <SheetHeader>
           <SheetTitle>{isEdit ? tr.projectEdit : tr.projectCreate}</SheetTitle>
@@ -137,7 +140,21 @@ export function ProjectFormSheet({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="client_id">{tr.projectClient}</Label>
+            <div className="flex items-center justify-between gap-2">
+              <Label htmlFor="client_id">{tr.projectClient}</Label>
+              {!isEdit ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="h-7 px-2 text-muted-foreground"
+                  onClick={() => setClientFormOpen(true)}
+                  disabled={pending}
+                >
+                  {tr.clientCreate}
+                </Button>
+              ) : null}
+            </div>
             <Select
               value={clientId}
               onValueChange={(value) => {
@@ -263,6 +280,15 @@ export function ProjectFormSheet({
           </Button>
         </SheetFooter>
       </SheetContent>
-    </Sheet>
+      </Sheet>
+
+      {!isEdit ? (
+        <ClientFormSheet
+          open={clientFormOpen}
+          onOpenChange={setClientFormOpen}
+          onSaved={(newClientId) => setClientId(newClientId)}
+        />
+      ) : null}
+    </>
   );
 }

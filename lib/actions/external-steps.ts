@@ -6,11 +6,13 @@ import {
   createExternalStep,
   deleteExternalStep,
   updateExternalStep,
+  updateExternalStepStatus,
   type ExternalStepWriteInput,
 } from "@/lib/db/external-steps";
 import {
   EXTERNAL_STEP_STATUSES,
   EXTERNAL_VENDOR_TYPES,
+  type ExternalStepStatus,
 } from "@/lib/types/database";
 
 export type ExternalStepActionResult = {
@@ -58,7 +60,7 @@ export async function saveExternalStepAction(
     : await createExternalStep(projectId, projectItemId, parsed.input);
 
   if (result.error || !result.data) {
-    return { error: result.error ?? "Dış iş adımı kaydedilemedi." };
+    return { error: result.error ?? "Dış tedarik kaydedilemedi." };
   }
 
   revalidatePath(`/projects/${projectId}`);
@@ -75,6 +77,26 @@ export async function deleteExternalStepAction(
   externalStepId: string
 ): Promise<ExternalStepActionResult> {
   const { error } = await deleteExternalStep(externalStepId);
+
+  if (error) {
+    return { error };
+  }
+
+  revalidatePath(`/projects/${projectId}`);
+
+  return { error: null, projectId };
+}
+
+export async function updateExternalStepStatusAction(
+  projectId: string,
+  externalStepId: string,
+  status: ExternalStepStatus
+): Promise<ExternalStepActionResult> {
+  if (!EXTERNAL_STEP_STATUSES.includes(status)) {
+    return { error: "Geçersiz durum." };
+  }
+
+  const { error } = await updateExternalStepStatus(externalStepId, status);
 
   if (error) {
     return { error };

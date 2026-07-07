@@ -9,6 +9,11 @@ import { cn } from "@/lib/utils";
 
 const navItems = [
   {
+    href: "/",
+    label: tr.dashboard,
+    isActive: (pathname: string) => pathname === "/",
+  },
+  {
     href: "/projects",
     label: tr.projects,
     isActive: (pathname: string) => pathname.startsWith("/projects"),
@@ -22,11 +27,6 @@ const navItems = [
     href: "/reminders",
     label: tr.reminders,
     isActive: (pathname: string) => pathname === "/reminders",
-  },
-  {
-    href: "/",
-    label: tr.dashboard,
-    isActive: (pathname: string) => pathname === "/",
   },
 ] as const;
 

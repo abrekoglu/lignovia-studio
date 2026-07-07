@@ -4,7 +4,6 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { Button } from "@/components/ui/button";
 import { tr } from "@/lib/i18n/tr";
 import { typography } from "@/lib/ui/typography";
 import type {
@@ -15,12 +14,14 @@ import type {
 } from "@/lib/types/database";
 import { cn } from "@/lib/utils";
 
+import { ComponentSummary } from "./component-summary";
 import { ExternalStepList } from "./external-step-list";
 import { MaterialItemList } from "./material-item-list";
 import { ProductionStepList } from "./production-step-list";
-import { StatusBadge } from "./status-badge";
+import { RowActionsMenu } from "./row-actions-menu";
 
 type ProjectItemListProps = {
+  projectId: string;
   items: ProjectItem[];
   stepsByItemId?: Record<string, ProductionStep[]>;
   externalStepsByItemId?: Record<string, ExternalStep[]>;
@@ -39,6 +40,7 @@ type ProjectItemListProps = {
 };
 
 export function ProjectItemList({
+  projectId,
   items,
   stepsByItemId,
   externalStepsByItemId,
@@ -68,14 +70,8 @@ export function ProjectItemList({
     );
   }
 
-  const defaultOpen = items.length === 1 ? [items[0].id] : [];
-
   return (
-    <Accordion
-      multiple
-      defaultValue={defaultOpen}
-      className="divide-y rounded-lg border"
-    >
+    <Accordion multiple defaultValue={[]} className="divide-y rounded-lg border">
       {items.map((item) => {
         const steps = stepsByItemId?.[item.id] ?? [];
         const externalSteps = externalStepsByItemId?.[item.id] ?? [];
@@ -89,48 +85,22 @@ export function ProjectItemList({
           Boolean(onCreateMaterial || onEditMaterial || onDeleteMaterial) ||
           materialItems.length > 0;
         const hasSubLists =
-          showProductionSteps ||
-          showExternalSteps ||
-          showMaterialItems;
+          showProductionSteps || showExternalSteps || showMaterialItems;
 
         return (
           <AccordionItem key={item.id} value={item.id} className="px-4">
-            <div className="flex items-start gap-2">
+            <div className="flex items-start gap-1">
               <AccordionTrigger className="min-w-0 flex-1">
-                <span className="flex flex-1 items-start justify-between gap-3 pr-2">
-                  <span className="min-w-0 space-y-1 text-left">
-                    <span className={cn("block", typography.emphasis)}>{item.name}</span>
-                    {item.description ? (
-                      <span className={cn("block font-normal", typography.caption)}>
-                        {item.description}
-                      </span>
-                    ) : null}
-                  </span>
-                  <StatusBadge status={item.status} />
-                </span>
+                <ComponentSummary item={item} steps={steps} />
               </AccordionTrigger>
               {onEdit || onDelete ? (
-                <span className="flex shrink-0 gap-1 self-center">
-                  {onEdit ? (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => onEdit(item)}
-                    >
-                      {tr.projectItemEdit}
-                    </Button>
-                  ) : null}
-                  {onDelete ? (
-                    <Button
-                      type="button"
-                      variant="destructive"
-                      size="sm"
-                      onClick={() => onDelete(item)}
-                    >
-                      {tr.projectDeleteAction}
-                    </Button>
-                  ) : null}
+                <span className="shrink-0 self-center">
+                  <RowActionsMenu
+                    onEdit={onEdit ? () => onEdit(item) : undefined}
+                    onDelete={onDelete ? () => onDelete(item) : undefined}
+                    editLabel={tr.projectItemEdit}
+                    deleteLabel={tr.projectDeleteAction}
+                  />
                 </span>
               ) : null}
             </div>
@@ -139,6 +109,7 @@ export function ProjectItemList({
                 <div className="space-y-3 border-t pt-3">
                   {showProductionSteps ? (
                     <ProductionStepList
+                      projectId={projectId}
                       steps={steps}
                       onCreate={
                         onCreateStep ? () => onCreateStep(item.id) : undefined
@@ -149,6 +120,7 @@ export function ProjectItemList({
                   ) : null}
                   {showExternalSteps ? (
                     <ExternalStepList
+                      projectId={projectId}
                       steps={externalSteps}
                       onCreate={
                         onCreateExternalStep

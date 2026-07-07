@@ -6,9 +6,10 @@ import {
   createProductionStep,
   deleteProductionStep,
   updateProductionStep,
+  updateProductionStepStatus,
   type ProductionStepWriteInput,
 } from "@/lib/db/production-steps";
-import { STEP_STATUSES } from "@/lib/types/database";
+import { STEP_STATUSES, type StepStatus } from "@/lib/types/database";
 
 export type ProductionStepActionResult = {
   error: string | null;
@@ -55,7 +56,7 @@ export async function saveProductionStepAction(
     : await createProductionStep(projectId, projectItemId, parsed.input);
 
   if (result.error || !result.data) {
-    return { error: result.error ?? "Üretim adımı kaydedilemedi." };
+    return { error: result.error ?? "Atölye işi kaydedilemedi." };
   }
 
   revalidatePath(`/projects/${projectId}`);
@@ -72,6 +73,26 @@ export async function deleteProductionStepAction(
   productionStepId: string
 ): Promise<ProductionStepActionResult> {
   const { error } = await deleteProductionStep(productionStepId);
+
+  if (error) {
+    return { error };
+  }
+
+  revalidatePath(`/projects/${projectId}`);
+
+  return { error: null, projectId };
+}
+
+export async function updateProductionStepStatusAction(
+  projectId: string,
+  productionStepId: string,
+  status: StepStatus
+): Promise<ProductionStepActionResult> {
+  if (!STEP_STATUSES.includes(status)) {
+    return { error: "Geçersiz durum." };
+  }
+
+  const { error } = await updateProductionStepStatus(productionStepId, status);
 
   if (error) {
     return { error };
