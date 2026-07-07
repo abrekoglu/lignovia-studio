@@ -18,6 +18,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
+import { typography } from "@/lib/ui/typography";
 
 type ClientFormSheetProps = {
   client?: Client;
@@ -67,6 +68,11 @@ export function ClientFormSheet({
         phone: String(formData.get("phone") ?? "") || null,
         email: String(formData.get("email") ?? "") || null,
         notes: String(formData.get("notes") ?? "") || null,
+        company_name: String(formData.get("company_name") ?? "") || null,
+        tax_id: String(formData.get("tax_id") ?? "") || null,
+        billing_address: String(formData.get("billing_address") ?? "") || null,
+        shipping_address: String(formData.get("shipping_address") ?? "") || null,
+        payment_notes: String(formData.get("payment_notes") ?? "") || null,
       },
       projectId
     );
@@ -88,7 +94,7 @@ export function ClientFormSheet({
 
   return (
     <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
-      <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md">
+      <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-lg">
         <SheetHeader>
           <SheetTitle>{isEdit ? tr.clientEdit : tr.clientCreate}</SheetTitle>
           <SheetDescription>
@@ -148,6 +154,68 @@ export function ClientFormSheet({
               defaultValue={client?.notes ?? ""}
               disabled={pending}
             />
+          </div>
+
+          <div className="space-y-4 border-t pt-4">
+            <p className={typography.sectionTitle}>{tr.clientCrmSection}</p>
+
+            <div className="space-y-2">
+              <Label htmlFor="client-company-name">{tr.clientCompanyName}</Label>
+              <Input
+                id="client-company-name"
+                name="company_name"
+                autoComplete="organization"
+                defaultValue={client?.company_name ?? ""}
+                disabled={pending}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="client-tax-id">{tr.clientTaxId}</Label>
+              <Input
+                id="client-tax-id"
+                name="tax_id"
+                inputMode="numeric"
+                defaultValue={client?.tax_id ?? ""}
+                disabled={pending}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="client-billing-address">{tr.clientBillingAddress}</Label>
+              <Textarea
+                id="client-billing-address"
+                name="billing_address"
+                rows={3}
+                autoComplete="billing street-address"
+                defaultValue={client?.billing_address ?? ""}
+                disabled={pending}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="client-shipping-address">{tr.clientShippingAddress}</Label>
+              <Textarea
+                id="client-shipping-address"
+                name="shipping_address"
+                rows={3}
+                autoComplete="shipping street-address"
+                defaultValue={client?.shipping_address ?? ""}
+                disabled={pending}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="client-payment-notes">{tr.clientPaymentNotes}</Label>
+              <Textarea
+                id="client-payment-notes"
+                name="payment_notes"
+                rows={3}
+                placeholder={tr.clientPaymentNotesPlaceholder}
+                defaultValue={client?.payment_notes ?? ""}
+                disabled={pending}
+              />
+            </div>
           </div>
 
           {error ? (

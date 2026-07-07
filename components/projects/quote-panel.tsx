@@ -14,6 +14,7 @@ import {
 } from "@/lib/quote/quote-utils";
 import { typography } from "@/lib/ui/typography";
 import type { QuoteLine } from "@/lib/types/project-spec";
+import { QuoteEstimateSheet } from "@/components/projects/quote-estimate-sheet";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Card,
@@ -29,6 +30,7 @@ import { cn } from "@/lib/utils";
 
 type QuotePanelProps = {
   projectId: string;
+  projectTitle: string;
   lines: QuoteLine[];
   notes: string | null;
   estimatedDeadline: string | null;
@@ -38,6 +40,7 @@ type QuotePanelProps = {
 
 export function QuotePanel({
   projectId,
+  projectTitle,
   lines: initialLines,
   notes: initialNotes,
   estimatedDeadline: initialEstimatedDeadline,
@@ -53,6 +56,7 @@ export function QuotePanel({
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [pendingAction, setPendingAction] = useState<"save" | "send" | null>(null);
+  const [estimateOpen, setEstimateOpen] = useState(false);
 
   const total = useMemo(() => calculateQuoteTotal(lines), [lines]);
   const pdfHref = `/projects/${projectId}/quote.pdf`;
@@ -122,6 +126,33 @@ export function QuotePanel({
 
     setSuccess(tr.quoteSendSuccess);
     router.refresh();
+  }
+
+  function handleApplyEstimates(selection: {
+    lines: Array<{ lineId: string; unitPrice: number }>;
+    estimatedDeadline: string | null;
+  }) {
+    const priceByLineId = new Map(
+      selection.lines.map((line) => [line.lineId, line.unitPrice])
+    );
+
+    setLines((current) =>
+      current.map((line) => {
+        const unitPrice = priceByLineId.get(line.id);
+        if (unitPrice == null) {
+          return line;
+        }
+
+        return { ...line, unit_price: unitPrice };
+      })
+    );
+
+    if (selection.estimatedDeadline) {
+      setEstimatedDeadline(selection.estimatedDeadline);
+    }
+
+    setSuccess(tr.quoteEstimateApplySuccess);
+    setError(null);
   }
 
   return (
@@ -297,6 +328,14 @@ export function QuotePanel({
                 type="button"
                 variant="outline"
                 disabled={pendingAction !== null}
+                onClick={() => setEstimateOpen(true)}
+              >
+                {tr.quoteEstimateAction}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={pendingAction !== null}
                 onClick={() => void handleSave()}
               >
                 {pendingAction === "save" ? tr.quoteSaving : tr.quoteSave}
@@ -319,6 +358,16 @@ export function QuotePanel({
         ) : null}
         {success ? <p className="text-sm text-muted-foreground">{success}</p> : null}
       </CardContent>
+
+      {!readOnly ? (
+        <QuoteEstimateSheet
+          projectId={projectId}
+          projectTitle={projectTitle}
+          open={estimateOpen}
+          onOpenChange={setEstimateOpen}
+          onApply={handleApplyEstimates}
+        />
+      ) : null}
     </Card>
   );
 }

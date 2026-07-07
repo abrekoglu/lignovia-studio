@@ -2,7 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 
+import { loadHistoricalEstimateContext } from "@/lib/actions/quote-estimates";
 import { finalizeQuote, getProject, updateProjectSpec } from "@/lib/db/projects";
+import {
+  buildQuoteEstimateResult,
+  enrichQuoteLinesWithEstimates,
+} from "@/lib/estimate/quote-estimates";
 import { tr } from "@/lib/i18n/tr";
 import {
   calculateQuoteTotal,
@@ -75,13 +80,25 @@ export async function startQuotingAction(
   }
 
   const parsed = parseProjectSpec(project.spec, project.status);
-  const lines =
+  let lines =
     parsed.quote.lines.length > 0
       ? parsed.quote.lines
       : seedQuoteLinesFromItems(project.project_items);
 
+  const historical = await loadHistoricalEstimateContext(projectId);
+  if (historical.records.length > 0) {
+    lines = enrichQuoteLinesWithEstimates(lines, historical.records);
+  }
+
+  const estimateResult =
+    historical.projects.length > 0
+      ? buildQuoteEstimateResult(project.title, lines, historical.projects)
+      : null;
+
   const result = await updateProjectSpec(projectId, {
     phase: "quoting",
+    estimated_deadline:
+      estimateResult?.deadlineSuggested ?? parsed.estimated_deadline,
     quote: {
       ...parsed.quote,
       lines,

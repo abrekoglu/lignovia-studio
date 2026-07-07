@@ -25,13 +25,28 @@ function parseClientInput(raw: ClientWriteInput): {
   const phone = raw.phone?.trim() || null;
   const email = raw.email?.trim() || null;
   const notes = raw.notes?.trim() || null;
+  const company_name = raw.company_name?.trim() || null;
+  const tax_id = raw.tax_id?.trim() || null;
+  const billing_address = raw.billing_address?.trim() || null;
+  const shipping_address = raw.shipping_address?.trim() || null;
+  const payment_notes = raw.payment_notes?.trim() || null;
 
   if (email && !email.includes("@")) {
     return { input: null, error: "Geçerli bir e-posta girin." };
   }
 
   return {
-    input: { name, phone, email, notes },
+    input: {
+      name,
+      phone,
+      email,
+      notes,
+      company_name,
+      tax_id,
+      billing_address,
+      shipping_address,
+      payment_notes,
+    },
     error: null,
   };
 }

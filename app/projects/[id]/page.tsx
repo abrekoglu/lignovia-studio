@@ -155,6 +155,7 @@ export default async function ProjectDetailPage({
       {showQuotePanel ? (
         <QuotePanel
           projectId={project.id}
+          projectTitle={project.title}
           lines={parsedSpec.quote.lines}
           notes={parsedSpec.quote.notes}
           estimatedDeadline={parsedSpec.estimated_deadline}

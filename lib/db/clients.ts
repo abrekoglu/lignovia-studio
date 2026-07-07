@@ -6,6 +6,11 @@ export type ClientWriteInput = {
   phone: string | null;
   email: string | null;
   notes: string | null;
+  company_name: string | null;
+  tax_id: string | null;
+  billing_address: string | null;
+  shipping_address: string | null;
+  payment_notes: string | null;
 };
 
 export async function listClients(): Promise<{
@@ -39,6 +44,11 @@ export async function createClientRecord(input: ClientWriteInput): Promise<{
       phone: input.phone,
       email: input.email,
       notes: input.notes,
+      company_name: input.company_name,
+      tax_id: input.tax_id,
+      billing_address: input.billing_address,
+      shipping_address: input.shipping_address,
+      payment_notes: input.payment_notes,
     })
     .select("*")
     .single();
@@ -66,6 +76,11 @@ export async function updateClientRecord(
       phone: input.phone,
       email: input.email,
       notes: input.notes,
+      company_name: input.company_name,
+      tax_id: input.tax_id,
+      billing_address: input.billing_address,
+      shipping_address: input.shipping_address,
+      payment_notes: input.payment_notes,
     })
     .eq("id", id)
     .select("*")

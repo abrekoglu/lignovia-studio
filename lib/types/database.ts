@@ -42,6 +42,11 @@ export type Client = {
   phone: string | null;
   email: string | null;
   notes: string | null;
+  company_name: string | null;
+  tax_id: string | null;
+  billing_address: string | null;
+  shipping_address: string | null;
+  payment_notes: string | null;
   created_at: string;
   updated_at: string;
 };

@@ -20,6 +20,7 @@ const supabase = createClient(url, key);
 
 const CLIENT_ID = "a0000001-0000-4000-8000-000000000001";
 const PROJECT_ID = "a0000002-0000-4000-8000-000000000002";
+const REF_PROJECT_ID = "a0000100-0000-4000-8000-000000000100";
 
 const items = [
   {
@@ -181,6 +182,101 @@ async function ensureProjectDeadline() {
   if (error) throw new Error(`projects deadline: ${error.message}`);
 }
 
+const referenceItems = [
+  {
+    id: "a0000101-0000-4000-8000-000000000101",
+    name: "Demir profil raflar",
+    unit_price: 18500,
+    sort_order: 1,
+  },
+  {
+    id: "a0000102-0000-4000-8000-000000000102",
+    name: "Raf mobilyaları (gövde)",
+    unit_price: 22500,
+    sort_order: 2,
+  },
+  {
+    id: "a0000103-0000-4000-8000-000000000103",
+    name: "Banko",
+    unit_price: 15200,
+    sort_order: 3,
+  },
+  {
+    id: "a0000104-0000-4000-8000-000000000104",
+    name: "Dolap",
+    unit_price: 11800,
+    sort_order: 4,
+  },
+  {
+    id: "a0000105-0000-4000-8000-000000000105",
+    name: "Duvar paneli",
+    unit_price: 8200,
+    sort_order: 5,
+  },
+  {
+    id: "a0000106-0000-4000-8000-000000000106",
+    name: "Lavabo ünitesi",
+    unit_price: 13800,
+    sort_order: 6,
+  },
+];
+
+async function ensureHistoricalReferenceProject() {
+  const quoteLines = referenceItems.map((item) => ({
+    id: `ref-line-${item.id.slice(-3)}`,
+    description: item.name,
+    quantity: 1,
+    unit_price: item.unit_price,
+    project_item_id: item.id,
+  }));
+  const total = quoteLines.reduce(
+    (sum, line) => sum + line.quantity * line.unit_price,
+    0
+  );
+
+  await upsert("projects", {
+    id: REF_PROJECT_ID,
+    client_id: CLIENT_ID,
+    title: "Referans — Mağaza Teşhir (2025)",
+    status: "done",
+    description: "V3-A tahmin referansı — tamamlanmış benzer mağaza işi",
+    deadline: "2025-02-15",
+    priority: "normal",
+    quoted_price: total,
+    spec: {
+      phase: "production",
+      plan_status: "approved",
+      estimated_deadline: "2025-02-15",
+      estimated_price: total,
+      quote: {
+        lines: quoteLines,
+        notes: "Referans teklif — V3-A tahmin seed",
+        approved_at: "2025-01-05T10:00:00.000Z",
+      },
+    },
+  });
+
+  const { error: createdAtError } = await supabase
+    .from("projects")
+    .update({ created_at: "2025-01-01T08:00:00.000Z" })
+    .eq("id", REF_PROJECT_ID);
+
+  if (createdAtError) {
+    throw new Error(`reference project created_at: ${createdAtError.message}`);
+  }
+
+  for (const item of referenceItems) {
+    await upsert("project_items", {
+      id: item.id,
+      project_id: REF_PROJECT_ID,
+      name: item.name,
+      status: "done",
+      description: "Referans bileşen",
+      sort_order: item.sort_order,
+    });
+  }
+}
+
 async function ensureReminders() {
   const reminders = [
     {
@@ -253,7 +349,8 @@ async function seed() {
     await ensureMaterialItems();
     await ensureReminders();
     await ensureProjectDeadline();
-    console.log("Saha notları, malzemeler, hatırlatmalar ve teslim tarihi hazır.");
+    await ensureHistoricalReferenceProject();
+    console.log("Saha notları, malzemeler, hatırlatmalar, teslim tarihi ve referans proje hazır.");
     return;
   }
 
@@ -373,6 +470,7 @@ async function seed() {
   await ensureFieldNotes();
   await ensureMaterialItems();
   await ensureReminders();
+  await ensureHistoricalReferenceProject();
 
   console.log("Kozmetik dükkanı seed tamam.");
 }

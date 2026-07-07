@@ -14,8 +14,23 @@ type ClientHeaderProps = {
   projectId: string;
 };
 
+function formatClientSubtitle(client: Client): string | null {
+  const parts: string[] = [];
+
+  if (client.company_name) {
+    parts.push(client.company_name);
+  }
+
+  if (client.tax_id) {
+    parts.push(`${tr.clientTaxId}: ${client.tax_id}`);
+  }
+
+  return parts.length > 0 ? parts.join(" · ") : null;
+}
+
 export function ClientHeader({ client, projectId }: ClientHeaderProps) {
   const [editOpen, setEditOpen] = useState(false);
+  const subtitle = formatClientSubtitle(client);
 
   return (
     <div className="space-y-1">
@@ -31,6 +46,9 @@ export function ClientHeader({ client, projectId }: ClientHeaderProps) {
           {tr.clientEdit}
         </Button>
       </div>
+      {subtitle ? (
+        <p className="text-xs text-muted-foreground">{subtitle}</p>
+      ) : null}
       <ClientPhoneLinks phone={client.phone} />
       <ClientFormSheet
         client={client}
