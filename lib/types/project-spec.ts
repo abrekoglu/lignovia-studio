@@ -97,3 +97,17 @@ export function isDiscoveryPhase(
 ): boolean {
   return parseProjectSpec(spec, status).phase === "discovery";
 }
+
+export function isPlanningPhase(
+  spec: Record<string, unknown> | null | undefined,
+  status?: ProjectStatus
+): boolean {
+  return parseProjectSpec(spec, status).phase === "planning";
+}
+
+export function isPlanApproved(
+  spec: Record<string, unknown> | null | undefined,
+  status?: ProjectStatus
+): boolean {
+  return parseProjectSpec(spec, status).plan_status === "approved";
+}

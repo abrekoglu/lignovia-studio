@@ -7,6 +7,7 @@ import type {
   ProjectWithClient,
   ProjectWithItems,
 } from "@/lib/types/database";
+import type { ProjectSpec } from "@/lib/types/project-spec";
 
 export type ProjectWriteInput = {
   client_id: string;
@@ -165,4 +166,67 @@ export async function deleteProject(id: string): Promise<{ error: string | null 
   }
 
   return { error: null };
+}
+
+export async function updateProjectSpec(
+  id: string,
+  patch: Partial<ProjectSpec>
+): Promise<{
+  data: Project | null;
+  error: string | null;
+}> {
+  const supabase = await createClient();
+
+  const { data: existing, error: fetchError } = await supabase
+    .from("projects")
+    .select("spec")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (fetchError) {
+    return { data: null, error: fetchError.message };
+  }
+
+  if (!existing) {
+    return { data: null, error: "Proje bulunamadı." };
+  }
+
+  const currentSpec =
+    existing.spec && typeof existing.spec === "object" && !Array.isArray(existing.spec)
+      ? (existing.spec as Record<string, unknown>)
+      : {};
+
+  const mergedSpec: Record<string, unknown> = {
+    ...DEFAULT_PROJECT_SPEC,
+    ...currentSpec,
+    ...patch,
+  };
+
+  if (patch.quote) {
+    const currentQuote =
+      currentSpec.quote &&
+      typeof currentSpec.quote === "object" &&
+      !Array.isArray(currentSpec.quote)
+        ? (currentSpec.quote as Record<string, unknown>)
+        : {};
+
+    mergedSpec.quote = {
+      ...DEFAULT_PROJECT_SPEC.quote,
+      ...currentQuote,
+      ...patch.quote,
+    };
+  }
+
+  const { data, error } = await supabase
+    .from("projects")
+    .update({ spec: mergedSpec })
+    .eq("id", id)
+    .select("*")
+    .single();
+
+  if (error) {
+    return { data: null, error: error.message };
+  }
+
+  return { data: data as Project, error: null };
 }

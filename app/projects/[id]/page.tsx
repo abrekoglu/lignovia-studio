@@ -5,6 +5,7 @@ import { AppShell } from "@/components/layout/app-shell";
 import { ErrorBanner } from "@/components/layout/error-banner";
 import { ClientHeader } from "@/components/projects/client-header";
 import { DiscoveryCtaBanner } from "@/components/projects/discovery-cta-banner";
+import { PlanningCtaBanner } from "@/components/projects/planning-cta-banner";
 import { ProjectDetailActions } from "@/components/projects/project-detail-actions";
 import { ProjectDetailTabs } from "@/components/projects/project-detail-tabs";
 import { StatusBadge } from "@/components/projects/status-badge";
@@ -20,13 +21,14 @@ import { formatProjectDeadline } from "@/lib/format/deadline";
 import { tr } from "@/lib/i18n/tr";
 import { typography } from "@/lib/ui/typography";
 import type { MaterialItem } from "@/lib/types/database";
-import { isDiscoveryPhase } from "@/lib/types/project-spec";
+import { isDiscoveryPhase, isPlanApproved, isPlanningPhase } from "@/lib/types/project-spec";
 import { cn } from "@/lib/utils";
 
 type ProjectDetailPageProps = {
   params: Promise<{ id: string }>;
   searchParams: Promise<{
     suggestTemplates?: string;
+    suggestComponents?: string;
     tab?: string;
     addFieldNote?: string;
   }>;
@@ -37,7 +39,7 @@ export default async function ProjectDetailPage({
   searchParams,
 }: ProjectDetailPageProps) {
   const { id } = await params;
-  const { suggestTemplates, tab, addFieldNote } = await searchParams;
+  const { suggestTemplates, suggestComponents, tab, addFieldNote } = await searchParams;
   const [
     projectResult,
     clientsResult,
@@ -97,6 +99,8 @@ export default async function ProjectDetailPage({
   ].filter(Boolean) as string[];
 
   const showDiscoveryCta = isDiscoveryPhase(project.spec, project.status);
+  const showPlanningCta = isPlanningPhase(project.spec, project.status);
+  const planApproved = isPlanApproved(project.spec, project.status);
   const defaultTab = tab === "info" ? "info" : "work";
 
   return (
@@ -135,8 +139,18 @@ export default async function ProjectDetailPage({
         <DiscoveryCtaBanner projectId={project.id} fieldNotes={fieldNotes ?? []} />
       ) : null}
 
+      {showPlanningCta ? (
+        <PlanningCtaBanner
+          projectId={project.id}
+          componentCount={project.project_items.length}
+          planApproved={planApproved}
+        />
+      ) : null}
+
       <ProjectDetailTabs
+        key={`${project.id}-${defaultTab}-${suggestComponents === "1" ? "suggest" : "default"}`}
         projectId={project.id}
+        projectTitle={project.title}
         description={project.description}
         reminders={reminders ?? []}
         remindersTotal={(reminders ?? []).length}
@@ -148,6 +162,7 @@ export default async function ProjectDetailPage({
         materialItemsByItemId={mapToRecord(materialItemsByItemId)}
         fieldNotes={fieldNotes ?? []}
         suggestTemplates={suggestTemplates === "1"}
+        suggestComponents={suggestComponents === "1"}
         defaultTab={defaultTab}
         addFieldNote={addFieldNote === "1"}
       />

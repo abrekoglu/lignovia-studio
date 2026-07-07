@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 
+import { ComponentAiSheet } from "@/components/projects/component-ai-sheet";
 import { ExternalStepDeleteDialog } from "@/components/projects/external-step-delete-dialog";
 import { ExternalStepFormSheet } from "@/components/projects/external-step-form-sheet";
 import { MaterialItemDeleteDialog } from "@/components/projects/material-item-delete-dialog";
@@ -32,20 +33,24 @@ import type {
 
 type ProjectItemsPanelProps = {
   projectId: string;
+  projectTitle: string;
   items: ProjectItem[];
   stepsByItemId: Record<string, ProductionStep[]>;
   externalStepsByItemId: Record<string, ExternalStep[]>;
   materialItemsByItemId: Record<string, MaterialItem[]>;
   suggestTemplates?: boolean;
+  suggestComponents?: boolean;
 };
 
 export function ProjectItemsPanel({
   projectId,
+  projectTitle,
   items,
   stepsByItemId,
   externalStepsByItemId,
   materialItemsByItemId,
   suggestTemplates = false,
+  suggestComponents = false,
 }: ProjectItemsPanelProps) {
   const [formOpen, setFormOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -63,6 +68,7 @@ export function ProjectItemsPanel({
   const [aiSheetOpen, setAiSheetOpen] = useState(false);
   const [aiProjectItemId, setAiProjectItemId] = useState<string | undefined>();
   const [suggestOpen, setSuggestOpen] = useState(suggestTemplates);
+  const [componentSuggestOpen, setComponentSuggestOpen] = useState(suggestComponents);
 
   const itemsWithoutSteps = useMemo(
     () =>
@@ -346,6 +352,14 @@ export function ProjectItemsPanel({
         itemsWithoutSteps={itemsWithoutSteps}
         open={suggestOpen}
         onOpenChange={setSuggestOpen}
+      />
+
+      <ComponentAiSheet
+        projectId={projectId}
+        projectTitle={projectTitle}
+        existingComponentCount={items.length}
+        open={componentSuggestOpen}
+        onOpenChange={setComponentSuggestOpen}
       />
 
       {externalStepProjectItemId ? (

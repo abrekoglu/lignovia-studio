@@ -340,4 +340,52 @@ export const tr = {
   stepSuggestionApplyError: "Seçilen işler eklenemedi.",
   stepSuggestionAppendConfirm:
     "Bu bileşende zaten atölye işleri var. Seçilen öneriler mevcut listeye eklenecek. Devam edilsin mi?",
+  planningCtaTitle: "Plan aşaması",
+  planningCtaDescription:
+    "Keşif verisinden bileşen listesi oluşturun veya elle ekleyin. Plan onaylandıktan sonra teklif aşamasına geçilir.",
+  planningCtaComponentsCount: (count: number) =>
+    count === 0
+      ? "Henüz bileşen yok"
+      : count === 1
+        ? "1 bileşen"
+        : `${count} bileşen`,
+  planningCtaPlanDraft: "Plan taslak",
+  planningCtaPlanApproved: "Plan onaylandı",
+  planningCtaSuggest: "AI bileşen öner",
+  planningCtaApprove: "Planı onayla",
+  planningCtaApproving: "Onaylanıyor…",
+  planningCtaApproveSuccess: "Plan onaylandı.",
+  planningCtaApproveError: "Plan onaylanamadı.",
+  planningCtaApproveNoComponents: "Planı onaylamak için en az bir bileşen gerekli.",
+  discoveryCtaStartPlanning: "Plana geç",
+  planningStartError: "Plan aşamasına geçilemedi.",
+  componentSuggestionTitle: "AI bileşen önerisi",
+  componentSuggestionHint: (projectTitle: string) =>
+    `"${projectTitle}" projesi için keşif bağlamından bileşen listesi önerisi.`,
+  componentSuggestionLoading: "Bileşen önerileri hazırlanıyor…",
+  componentSuggestionRetry: "Tekrar dene",
+  componentSuggestionEmpty: "Eklenecek yeni bileşen önerisi bulunamadı.",
+  componentSuggestionEmptyIntro:
+    "Mevcut bileşenler kapsamlı görünüyor — yeni öneri üretilemedi.",
+  componentSuggestionGenerateError: "Bileşen önerisi oluşturulamadı.",
+  componentSuggestionNoDiscoveryContext:
+    "Öneri için en az bir saha notu veya proje açıklaması gerekli.",
+  componentSuggestionHeuristicNote:
+    "AI anahtarı yok veya yanıt alınamadı — kural tabanlı öneri kullanıldı.",
+  componentSuggestionHeuristicIntro: (projectTitle: string) =>
+    `"${projectTitle}" keşif verisinden uyarlanmış bileşen önerileri:`,
+  componentSuggestionHeuristicReason: "Keşif bağlamına göre önerildi",
+  componentSuggestionDefaultReason: "Saha notu ve ölçülere göre önerildi",
+  componentSuggestionSelectAll: "Tümünü seç",
+  componentSuggestionDeselectAll: "Seçimi kaldır",
+  componentSuggestionApply: "Seçilenleri ekle",
+  componentSuggestionApplying: "Ekleniyor…",
+  componentSuggestionNoSelection: "En az bir bileşen seçin.",
+  componentSuggestionApplySuccess: (count: number) =>
+    count === 1 ? "1 bileşen eklendi." : `${count} bileşen eklendi.`,
+  componentSuggestionApplyError: "Seçilen bileşenler eklenemedi.",
+  componentSuggestionAppendConfirm:
+    "Bu projede zaten bileşenler var. Seçilen öneriler mevcut listeye eklenecek. Devam edilsin mi?",
+  planApproveError: "Plan onaylanamadı.",
+  planApproveNoComponents: "Planı onaylamak için en az bir bileşen gerekli.",
 } as const;

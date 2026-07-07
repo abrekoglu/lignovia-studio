@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 
+import { DiscoveryPlanningButton } from "@/components/projects/discovery-planning-button";
 import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
@@ -30,6 +31,7 @@ export function DiscoveryCtaBanner({
     0
   );
   const measurementCount = fieldNotes.filter((note) => note.measurements?.trim()).length;
+  const canStartPlanning = noteCount > 0;
 
   return (
     <Card className="border-primary/20 bg-primary/5">
@@ -43,12 +45,17 @@ export function DiscoveryCtaBanner({
           <li>{tr.discoveryCtaPhotosCount(photoCount)}</li>
           <li>{tr.discoveryCtaMeasurementsCount(measurementCount)}</li>
         </ul>
-        <Link
-          href={`/projects/${projectId}?tab=info&addFieldNote=1`}
-          className={buttonVariants()}
-        >
-          {tr.discoveryCtaAction}
-        </Link>
+        <div className="flex flex-col gap-2 sm:items-end">
+          <Link
+            href={`/projects/${projectId}?tab=info&addFieldNote=1`}
+            className={buttonVariants()}
+          >
+            {tr.discoveryCtaAction}
+          </Link>
+          {canStartPlanning ? (
+            <DiscoveryPlanningButton projectId={projectId} />
+          ) : null}
+        </div>
       </CardContent>
     </Card>
   );

@@ -69,3 +69,26 @@ export type LlmStepSuggestionResponse = {
   intro: string;
   steps: LlmStepSuggestionStep[];
 };
+
+export type ComponentSuggestionItem = {
+  id: string;
+  name: string;
+  description: string | null;
+  reason: string;
+};
+
+export type ComponentSuggestionResult = {
+  intro: string;
+  items: ComponentSuggestionItem[];
+};
+
+export type LlmComponentSuggestionComponent = {
+  name: string;
+  description?: string | null;
+  reason: string;
+};
+
+export type LlmComponentSuggestionResponse = {
+  intro: string;
+  components: LlmComponentSuggestionComponent[];
+};
