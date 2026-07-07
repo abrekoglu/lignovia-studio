@@ -4,6 +4,8 @@ import { useState } from "react";
 
 import { ExternalStepDeleteDialog } from "@/components/projects/external-step-delete-dialog";
 import { ExternalStepFormSheet } from "@/components/projects/external-step-form-sheet";
+import { MaterialItemDeleteDialog } from "@/components/projects/material-item-delete-dialog";
+import { MaterialItemFormSheet } from "@/components/projects/material-item-form-sheet";
 import { ProductionStepDeleteDialog } from "@/components/projects/production-step-delete-dialog";
 import { ProductionStepFormSheet } from "@/components/projects/production-step-form-sheet";
 import { ProjectItemDeleteDialog } from "@/components/projects/project-item-delete-dialog";
@@ -61,6 +63,18 @@ export function ProjectItemsPanel({
   >();
   const [externalStepProjectItemId, setExternalStepProjectItemId] = useState<
     string | undefined
+  >();
+
+  const [materialFormOpen, setMaterialFormOpen] = useState(false);
+  const [materialDeleteOpen, setMaterialDeleteOpen] = useState(false);
+  const [editingMaterialItem, setEditingMaterialItem] = useState<
+    MaterialItem | undefined
+  >();
+  const [deletingMaterialItem, setDeletingMaterialItem] = useState<
+    MaterialItem | undefined
+  >();
+  const [materialProjectItemId, setMaterialProjectItemId] = useState<
+    string | null | undefined
   >();
 
   function openCreate() {
@@ -156,6 +170,38 @@ export function ProjectItemsPanel({
     }
   }
 
+  function openCreateMaterial(projectItemId: string) {
+    setEditingMaterialItem(undefined);
+    setMaterialProjectItemId(projectItemId);
+    setMaterialFormOpen(true);
+  }
+
+  function openEditMaterial(item: MaterialItem) {
+    setEditingMaterialItem(item);
+    setMaterialProjectItemId(item.project_item_id);
+    setMaterialFormOpen(true);
+  }
+
+  function openDeleteMaterial(item: MaterialItem) {
+    setDeletingMaterialItem(item);
+    setMaterialDeleteOpen(true);
+  }
+
+  function handleMaterialFormOpenChange(nextOpen: boolean) {
+    setMaterialFormOpen(nextOpen);
+    if (!nextOpen) {
+      setEditingMaterialItem(undefined);
+      setMaterialProjectItemId(undefined);
+    }
+  }
+
+  function handleMaterialDeleteOpenChange(nextOpen: boolean) {
+    setMaterialDeleteOpen(nextOpen);
+    if (!nextOpen) {
+      setDeletingMaterialItem(undefined);
+    }
+  }
+
   return (
     <>
       <Card>
@@ -180,6 +226,9 @@ export function ProjectItemsPanel({
             onCreateExternalStep={openCreateExternalStep}
             onEditExternalStep={openEditExternalStep}
             onDeleteExternalStep={openDeleteExternalStep}
+            onCreateMaterial={openCreateMaterial}
+            onEditMaterial={openEditMaterial}
+            onDeleteMaterial={openDeleteMaterial}
           />
         </CardContent>
       </Card>
@@ -237,6 +286,25 @@ export function ProjectItemsPanel({
           step={deletingExternalStep}
           open={externalStepDeleteOpen}
           onOpenChange={handleExternalStepDeleteOpenChange}
+        />
+      ) : null}
+
+      {materialProjectItemId !== undefined ? (
+        <MaterialItemFormSheet
+          projectId={projectId}
+          projectItemId={materialProjectItemId}
+          item={editingMaterialItem}
+          open={materialFormOpen}
+          onOpenChange={handleMaterialFormOpenChange}
+        />
+      ) : null}
+
+      {deletingMaterialItem ? (
+        <MaterialItemDeleteDialog
+          projectId={projectId}
+          item={deletingMaterialItem}
+          open={materialDeleteOpen}
+          onOpenChange={handleMaterialDeleteOpenChange}
         />
       ) : null}
     </>

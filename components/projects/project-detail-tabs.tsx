@@ -1,13 +1,12 @@
 "use client";
 
 import { FieldNoteList } from "@/components/projects/field-note-list";
-import { MaterialItemList } from "@/components/projects/material-item-list";
 import { ProjectItemsPanel } from "@/components/projects/project-items-panel";
+import { ProjectMaterialsPanel } from "@/components/projects/project-materials-panel";
 import { ReminderList } from "@/components/reminders/reminder-list";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -80,28 +79,11 @@ export function ProjectDetailTabs({
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>{tr.materialItems}</CardTitle>
-            <CardDescription>{tr.projectLevelMaterialsHint}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            {projectMaterials.length > 0 ? (
-              <MaterialItemList items={projectMaterials} />
-            ) : materialItemsTotal === 0 ? (
-              <p
-                className={cn(
-                  "rounded-lg border border-dashed px-4 py-6 text-center",
-                  typography.bodyMuted
-                )}
-              >
-                {tr.materialItemsEmpty}
-              </p>
-            ) : (
-              <p className={typography.bodyMuted}>{tr.projectLevelMaterialsEmpty}</p>
-            )}
-          </CardContent>
-        </Card>
+        <ProjectMaterialsPanel
+          projectId={projectId}
+          items={projectMaterials}
+          materialItemsTotal={materialItemsTotal}
+        />
       </TabsContent>
 
       <TabsContent value="parts">

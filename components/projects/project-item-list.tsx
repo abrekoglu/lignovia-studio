@@ -33,6 +33,9 @@ type ProjectItemListProps = {
   onCreateExternalStep?: (itemId: string) => void;
   onEditExternalStep?: (step: ExternalStep) => void;
   onDeleteExternalStep?: (step: ExternalStep) => void;
+  onCreateMaterial?: (itemId: string) => void;
+  onEditMaterial?: (item: MaterialItem) => void;
+  onDeleteMaterial?: (item: MaterialItem) => void;
 };
 
 export function ProjectItemList({
@@ -48,6 +51,9 @@ export function ProjectItemList({
   onCreateExternalStep,
   onEditExternalStep,
   onDeleteExternalStep,
+  onCreateMaterial,
+  onEditMaterial,
+  onDeleteMaterial,
 }: ProjectItemListProps) {
   if (items.length === 0) {
     return (
@@ -79,10 +85,13 @@ export function ProjectItemList({
         const showExternalSteps =
           Boolean(onCreateExternalStep || onEditExternalStep || onDeleteExternalStep) ||
           externalSteps.length > 0;
+        const showMaterialItems =
+          Boolean(onCreateMaterial || onEditMaterial || onDeleteMaterial) ||
+          materialItems.length > 0;
         const hasSubLists =
           showProductionSteps ||
           showExternalSteps ||
-          materialItems.length > 0;
+          showMaterialItems;
 
         return (
           <AccordionItem key={item.id} value={item.id} className="px-4">
@@ -154,8 +163,16 @@ export function ProjectItemList({
                       onDelete={onDeleteExternalStep}
                     />
                   ) : null}
-                  {materialItems.length > 0 ? (
-                    <MaterialItemList items={materialItems} compact />
+                  {showMaterialItems ? (
+                    <MaterialItemList
+                      items={materialItems}
+                      compact
+                      onCreate={
+                        onCreateMaterial ? () => onCreateMaterial(item.id) : undefined
+                      }
+                      onEdit={onEditMaterial}
+                      onDelete={onDeleteMaterial}
+                    />
                   ) : null}
                 </div>
               ) : (
