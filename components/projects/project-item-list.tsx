@@ -4,6 +4,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { Button } from "@/components/ui/button";
 import { tr } from "@/lib/i18n/tr";
 import { typography } from "@/lib/ui/typography";
 import type {
@@ -24,6 +25,8 @@ type ProjectItemListProps = {
   stepsByItemId?: Record<string, ProductionStep[]>;
   externalStepsByItemId?: Record<string, ExternalStep[]>;
   materialItemsByItemId?: Record<string, MaterialItem[]>;
+  onEdit?: (item: ProjectItem) => void;
+  onDelete?: (item: ProjectItem) => void;
 };
 
 export function ProjectItemList({
@@ -31,6 +34,8 @@ export function ProjectItemList({
   stepsByItemId,
   externalStepsByItemId,
   materialItemsByItemId,
+  onEdit,
+  onDelete,
 }: ProjectItemListProps) {
   if (items.length === 0) {
     return (
@@ -72,7 +77,37 @@ export function ProjectItemList({
                     </span>
                   ) : null}
                 </span>
-                <StatusBadge status={item.status} className="shrink-0" />
+                <span className="flex shrink-0 items-center gap-2">
+                  <StatusBadge status={item.status} />
+                  {onEdit || onDelete ? (
+                    <span
+                      className="flex gap-1"
+                      onClick={(event) => event.stopPropagation()}
+                      onKeyDown={(event) => event.stopPropagation()}
+                    >
+                      {onEdit ? (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => onEdit(item)}
+                        >
+                          {tr.projectItemEdit}
+                        </Button>
+                      ) : null}
+                      {onDelete ? (
+                        <Button
+                          type="button"
+                          variant="destructive"
+                          size="sm"
+                          onClick={() => onDelete(item)}
+                        >
+                          {tr.projectDeleteAction}
+                        </Button>
+                      ) : null}
+                    </span>
+                  ) : null}
+                </span>
               </span>
             </AccordionTrigger>
             <AccordionContent>

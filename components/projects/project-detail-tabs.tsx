@@ -2,7 +2,7 @@
 
 import { FieldNoteList } from "@/components/projects/field-note-list";
 import { MaterialItemList } from "@/components/projects/material-item-list";
-import { ProjectItemList } from "@/components/projects/project-item-list";
+import { ProjectItemsPanel } from "@/components/projects/project-items-panel";
 import { ReminderList } from "@/components/reminders/reminder-list";
 import {
   Card,
@@ -25,6 +25,7 @@ import type {
 import { cn } from "@/lib/utils";
 
 type ProjectDetailTabsProps = {
+  projectId: string;
   description: string | null;
   reminders: Reminder[];
   projectMaterials: MaterialItem[];
@@ -37,6 +38,7 @@ type ProjectDetailTabsProps = {
 };
 
 export function ProjectDetailTabs({
+  projectId,
   description,
   reminders,
   projectMaterials,
@@ -103,20 +105,13 @@ export function ProjectDetailTabs({
       </TabsContent>
 
       <TabsContent value="parts">
-        <Card>
-          <CardHeader>
-            <CardTitle>{tr.projectItems}</CardTitle>
-            <CardDescription>{tr.projectItemsTabHint}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <ProjectItemList
-              items={projectItems}
-              stepsByItemId={stepsByItemId}
-              externalStepsByItemId={externalStepsByItemId}
-              materialItemsByItemId={materialItemsByItemId}
-            />
-          </CardContent>
-        </Card>
+        <ProjectItemsPanel
+          projectId={projectId}
+          items={projectItems}
+          stepsByItemId={stepsByItemId}
+          externalStepsByItemId={externalStepsByItemId}
+          materialItemsByItemId={materialItemsByItemId}
+        />
       </TabsContent>
 
       <TabsContent value="records">

@@ -118,6 +118,7 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
       {clientsError ? <ErrorBanner message={clientsError} /> : null}
 
       <ProjectDetailTabs
+        projectId={project.id}
         description={project.description}
         reminders={reminders ?? []}
         projectMaterials={projectMaterials}
